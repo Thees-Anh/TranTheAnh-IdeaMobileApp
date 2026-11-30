@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		DFBA8D430226DAF3391976E7 /* MoneyLens.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MoneyLens.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DFBA8D430226DAF3391976E7 /* PawQuest.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PawQuest.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -59,7 +59,7 @@
 		0DC9AF8D1A492A71860A5111 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				DFBA8D430226DAF3391976E7 /* MoneyLens.app */,
+				DFBA8D430226DAF3391976E7 /* PawQuest.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -87,7 +87,7 @@
 			packageProductDependencies = (
 			);
 			productName = iosApp;
-			productReference = DFBA8D430226DAF3391976E7 /* MoneyLens.app */;
+			productReference = DFBA8D430226DAF3391976E7 /* PawQuest.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
