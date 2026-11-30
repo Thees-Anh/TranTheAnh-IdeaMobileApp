@@ -34,7 +34,7 @@ class SupabaseFocusRepository(private val client: SupabaseClient) : FocusReposit
     private suspend fun rpc(name: String, parameters: JsonObject): FocusSnapshot {
         // Signed in from the offline cache while the SDK still retries the network: fail fast instead of hanging.
         if (client.auth.sessionStatus.value !is io.github.jan.supabase.auth.status.SessionStatus.Authenticated &&
-            com.pawquest.data.offline.ConnectionStatus.offlineDataFrom != null)
+            com.pawquest.domain.model.ConnectionStatus.offlineDataFrom.value != null)
             throw IllegalStateException("Connection interrupted. Sync to check the latest session state.")
         client.auth.awaitInitialization()
         check(client.auth.currentUserOrNull()!=null) { "Please sign in again." }

@@ -1,6 +1,8 @@
 package com.pawquest.presentation.navigation
 
 import com.pawquest.localization.tr
+import com.pawquest.domain.model.ConnectionStatus
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.semantics.liveRegion
 import kotlinx.datetime.toLocalDateTime
@@ -180,7 +182,7 @@ fun PawQuestScaffold(
 /** Shown while screens display the last confirmed server data instead of live data. */
 @Composable
 private fun OfflineBanner(onReconnect: (() -> Unit)?) {
-    val from = com.pawquest.data.offline.ConnectionStatus.offlineDataFrom ?: return
+    val from = ConnectionStatus.offlineDataFrom.collectAsState().value ?: return
     val colors = PawQuestTheme.colors
     val local = from.toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
     val time = local.hour.toString().padStart(2, '0') + ":" + local.minute.toString().padStart(2, '0')

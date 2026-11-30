@@ -100,7 +100,7 @@ fun AuthenticationScreen(
         ) {
             Text(tr("PawQuest"), style = PawQuestTheme.typography.headlineLarge, color = colors.textPrimary)
             Text(tr("Little quests. A cozy life together."), style = MaterialTheme.typography.bodyLarge, color = colors.textSecondary)
-            com.pawquest.localization.LanguageSelector()
+            com.pawquest.presentation.components.LanguageSelector()
             when (state) {
                 AuthenticationState.Restoring -> {
                     CircularProgressIndicator(color = colors.primaryDark)

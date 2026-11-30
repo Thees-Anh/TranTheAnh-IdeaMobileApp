@@ -83,7 +83,7 @@ class SupabasePetRepository(private val client: SupabaseClient,private val diagn
     private fun cachedSnapshot(): PetSnapshot? {
         val body=offline.read(com.pawquest.data.offline.OfflineKeys.PET) ?: return null
         val snapshot=runCatching {json.decodeFromString<PetResponse>(body).domain().copy(actionResult=null)}.getOrNull() ?: return null
-        com.pawquest.data.offline.ConnectionStatus.usingCache(offline.savedAt(com.pawquest.data.offline.OfflineKeys.PET))
+        com.pawquest.domain.model.ConnectionStatus.usingCache(offline.savedAt(com.pawquest.data.offline.OfflineKeys.PET))
         return snapshot
     }
     private suspend fun request(params: JsonObject,route: String="pet_state"): PetSnapshot {
@@ -109,7 +109,7 @@ class SupabasePetRepository(private val client: SupabaseClient,private val diagn
             diagnostic("pet_$operation confirmed elapsed_ms=${started.elapsedNow().inWholeMilliseconds}")
             // Every route returns the full confirmed state; keep the latest for offline viewing.
             offline.save(com.pawquest.data.offline.OfflineKeys.PET,body)
-            com.pawquest.data.offline.ConnectionStatus.online()
+            com.pawquest.domain.model.ConnectionStatus.online()
             return response.domain()
         } catch(cancelled: CancellationException) { throw cancelled }
         catch(error: RestException) {

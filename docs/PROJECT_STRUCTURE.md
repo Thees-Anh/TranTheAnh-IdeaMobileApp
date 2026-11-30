@@ -87,13 +87,14 @@ Các file mẫu trước đây ở thư mục gốc đã chuyển như sau:
 
 ### Quy tắc phụ thuộc giữa các tầng
 
-`LayerDependencyTest` (trong `shared/src/androidHostTest/`) đọc dòng import của mọi file và báo lỗi khi:
+`LayerDependencyTest` (trong `shared/src/androidHostTest/`) đọc mọi file Kotlin của app, tính cả dòng `import` lẫn tên đầy đủ viết thẳng trong code (bỏ qua chú thích và chuỗi), và báo lỗi khi:
 
-- `domain/` import `data`, `presentation`, `di`, `localization`, Compose, Android, Supabase hoặc Ktor;
-- `data/` import `presentation`, `di`, `localization` hoặc Compose;
-- `presentation/` import `data`, `di`, Supabase hoặc Ktor (chỉ đi qua use case/repository của domain).
+- `domain/` dùng `data`, `presentation`, `di`, `localization`, Compose, Android, Supabase hoặc Ktor;
+- `data/` dùng `presentation`, `di`, `localization` hoặc Compose;
+- `presentation/` dùng `data`, `di`, Supabase hoặc Ktor (chỉ đi qua use case/repository của domain);
+- `localization/` dùng `presentation`, `data` hoặc `di`.
 
-Ngoại lệ hiện có được liệt kê trong `knownExceptions` của test. Không thêm ngoại lệ mới để test qua; hãy chuyển code về đúng tầng.
+Test không có danh sách ngoại lệ. Khi nó báo lỗi, hãy chuyển code về đúng tầng: trạng thái dùng chung giữa `data` và UI đặt ở `domain` dưới dạng `StateFlow` (ví dụ `domain/model/ConnectionStatus.kt`), còn Composable đặt ở `presentation/`.
 
 Giữ ổn định `docs/AI_INSTRUCTIONS.md`, `docs/ARCHITECTURE.md`, `docs/IMPLEMENTATION_LOG.md` và `docs/TEST_REPORT.md`. `.agents/skills/` và `.run/` giữ vị trí công cụ tự phát hiện. `local.properties` vẫn ở root nhưng không được commit.
 

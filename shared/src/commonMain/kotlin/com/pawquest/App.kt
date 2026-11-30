@@ -10,6 +10,7 @@ import com.pawquest.presentation.pet.*
 import com.pawquest.domain.model.FocusStatus
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -189,7 +190,7 @@ private fun ProtectedApp(
     val wheel=viewModel<com.pawquest.presentation.gacha.LuckyWheelViewModel>(key="lucky-wheel") {container.koin.get<com.pawquest.presentation.gacha.LuckyWheelViewModel>()}
     val wheelState by wheel.state.collectAsStateWithLifecycle()
     // Back online after showing cached data: replace every cached view with confirmed server state.
-    val offlineFrom = com.pawquest.data.offline.ConnectionStatus.offlineDataFrom
+    val offlineFrom by com.pawquest.domain.model.ConnectionStatus.offlineDataFrom.collectAsState()
     var wasOffline by remember { mutableStateOf(false) }
     LaunchedEffect(offlineFrom) {
         if (offlineFrom != null) wasOffline = true

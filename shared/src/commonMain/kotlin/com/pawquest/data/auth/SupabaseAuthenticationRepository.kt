@@ -29,8 +29,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import com.pawquest.data.offline.ConnectionStatus
 import com.pawquest.data.offline.MemoryOfflineCache
+import com.pawquest.domain.model.ConnectionStatus
 import com.pawquest.data.offline.OfflineCache
 import com.pawquest.data.offline.OfflineKeys
 import com.pawquest.data.offline.save
@@ -126,7 +126,7 @@ class SupabaseAuthenticationRepository(
         val current = mutableState.value as? AuthenticationState.SignedIn
         val sameUser = current != null && current.account.userId == user?.id
         // Same account already shown: only re-confirm it when it came from the offline cache.
-        if (sameUser && ConnectionStatus.offlineDataFrom == null) return
+        if (sameUser && ConnectionStatus.offlineDataFrom.value == null) return
         // Keep the signed-in UI (and its ViewModels) while confirming a cached account in the background.
         if (!sameUser) mutableState.value = AuthenticationState.Restoring
         try {

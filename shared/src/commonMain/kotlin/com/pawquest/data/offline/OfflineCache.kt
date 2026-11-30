@@ -1,8 +1,5 @@
 package com.pawquest.data.offline
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -38,11 +35,3 @@ fun OfflineCache.save(key: String, value: String, now: Instant = Clock.System.no
 }
 fun OfflineCache.savedAt(key: String): Instant? = read(OfflineKeys.SAVED_AT + key)?.let { runCatching { Instant.parse(it) }.getOrNull() }
 
-/** App-wide connectivity as observed by server calls; drives the offline banner. */
-object ConnectionStatus {
-    /** When non-null, the UI shows cached data last confirmed at this instant. */
-    var offlineDataFrom by mutableStateOf<Instant?>(null)
-        private set
-    fun usingCache(savedAt: Instant?) { if (offlineDataFrom == null) offlineDataFrom = savedAt ?: Clock.System.now() }
-    fun online() { offlineDataFrom = null }
-}

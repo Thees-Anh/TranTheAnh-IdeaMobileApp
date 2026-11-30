@@ -6,12 +6,14 @@ import kotlin.test.assertTrue
 import kotlin.test.fail
 
 /**
- * Enforces the layer boundaries described in docs/ARCHITECTURE.md by reading the import
- * lines of every production Kotlin file in commonMain, androidMain and iosMain.
+ * Enforces the layer boundaries described in docs/PROJECT_STRUCTURE.md by reading every
+ * production Kotlin file in commonMain, androidMain and iosMain. Both import lines and fully
+ * qualified names in code (`com.pawquest.data.Foo.bar()`) count as a dependency.
  *
  * - domain: pure business rules; no data, presentation, DI, UI toolkit, platform or network code.
- * - data: implements domain contracts; never reaches up into presentation or DI.
+ * - data: implements domain contracts; never reaches up into presentation, DI or UI state.
  * - presentation: talks to domain use cases/repositories only, never to data or the network client.
+ * - localization: translation catalog; UI that uses it lives in presentation.
  *
  * It runs on the JVM host because commonTest has no file-system access.
  */
@@ -24,7 +26,7 @@ class LayerDependencyTest {
             listOf(
                 "com.pawquest.data", "com.pawquest.presentation", "com.pawquest.di",
                 "com.pawquest.localization", "com.pawquest.resources",
-                "androidx.", "android.", "org.jetbrains.compose", "platform.",
+                "androidx", "android", "org.jetbrains.compose", "platform",
                 "io.github.jan", "io.ktor",
             ),
         ),
@@ -37,28 +39,48 @@ class LayerDependencyTest {
             ),
         ),
         Rule("presentation", listOf("com.pawquest.data", "com.pawquest.di", "io.github.jan", "io.ktor")),
-    )
-
-    /**
-     * Existing exceptions, each "relative/path.kt -> import prefix". Do not add to this list
-     * to make a new violation pass; move the code to the right layer instead.
-     */
-    private val knownExceptions = setOf(
-        // Observable offline flag uses Compose runtime state; to be replaced by a StateFlow.
-        "commonMain/kotlin/com/pawquest/data/offline/OfflineCache.kt -> androidx.compose.runtime",
+        Rule("localization", listOf("com.pawquest.presentation", "com.pawquest.data", "com.pawquest.di")),
     )
 
     private val sourceSets = listOf("commonMain", "androidMain", "iosMain")
+
+    /** A forbidden package used as a whole name segment, not preceded by another identifier or dot. */
+    private fun pattern(prefix: String) = Regex("(?<![\\w.])" + Regex.escape(prefix) + "\\.")
 
     private fun srcRoot(): File =
         listOf(File("src"), File("shared/src")).firstOrNull { File(it, "commonMain").isDirectory }
             ?: fail("Cannot find shared/src from working directory ${File(".").absolutePath}")
 
+    /** Drops comments and string literals so prose such as "see com.pawquest.data" is ignored. */
+    private fun codeOnly(lines: List<String>): List<String> {
+        var inBlock = false
+        return lines.map { raw ->
+            val out = StringBuilder()
+            var i = 0
+            var inString = false
+            while (i < raw.length) {
+                val c = raw[i]
+                val next = raw.getOrNull(i + 1)
+                when {
+                    inBlock -> if (c == '*' && next == '/') { inBlock = false; i++ }
+                    inString -> if (c == '\\') i++ else if (c == '"') inString = false
+                    c == '/' && next == '/' -> break
+                    c == '/' && next == '*' -> { inBlock = true; i++ }
+                    c == '"' -> inString = true
+                    else -> out.append(c)
+                }
+                i++
+            }
+            out.toString()
+        }
+    }
+
     @Test
-    fun layersOnlyImportWhatTheirLayerAllows() {
+    fun layersOnlyUseWhatTheirLayerAllows() {
         val src = srcRoot()
         val violations = mutableListOf<String>()
         for (rule in rules) {
+            val patterns = rule.forbidden.map { it to pattern(it) }
             var scanned = 0
             for (set in sourceSets) {
                 val dir = File(src, "$set/kotlin/com/pawquest/${rule.layer}")
@@ -66,18 +88,13 @@ class LayerDependencyTest {
                 dir.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { file ->
                     scanned++
                     val path = file.relativeTo(src).invariantSeparatorsPath
-                    file.useLines { lines ->
-                        lines.map { it.trim() }
-                            .filter { it.startsWith("import ") }
-                            .map { it.removePrefix("import ").substringBefore(" as ").trim() }
-                            .forEach { imported ->
-                                val hit = rule.forbidden.firstOrNull { imported.startsWith(it) } ?: return@forEach
-                                val allowed = knownExceptions.any { entry ->
-                                    val (p, prefix) = entry.split(" -> ")
-                                    p == path && imported.startsWith(prefix)
-                                }
-                                if (!allowed) violations += "$path imports $imported (${rule.layer} must not use $hit)"
+                    codeOnly(file.readLines()).forEachIndexed { index, line ->
+                        if (line.trimStart().startsWith("package ")) return@forEachIndexed
+                        for ((prefix, regex) in patterns) {
+                            if (regex.containsMatchIn(line)) {
+                                violations += "$path:${index + 1} uses $prefix (${rule.layer} must not): ${line.trim()}"
                             }
+                        }
                     }
                 }
             }

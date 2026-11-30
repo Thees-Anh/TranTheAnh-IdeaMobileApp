@@ -1,6 +1,6 @@
 package com.pawquest.data.offline
 
-import com.pawquest.data.offline.ConnectionStatus
+import com.pawquest.domain.model.ConnectionStatus
 import com.pawquest.data.offline.MemoryOfflineCache
 import com.pawquest.data.repository.SupabaseQuestRepository
 import com.pawquest.domain.model.QuestException
@@ -64,15 +64,15 @@ class OfflineCacheTest {
 
         mode = Mode.ONLINE
         assertEquals(listOf("Read"), repository.getQuests().map { it.title })
-        assertNull(ConnectionStatus.offlineDataFrom)
+        assertNull(ConnectionStatus.offlineDataFrom.value)
 
         mode = Mode.OFFLINE
         assertEquals(listOf("Read"), repository.getQuests().map { it.title })
-        assertNotNull(ConnectionStatus.offlineDataFrom, "banner shows cached data")
+        assertNotNull(ConnectionStatus.offlineDataFrom.value, "banner shows cached data")
 
         mode = Mode.ONLINE
         repository.getQuests()
-        assertNull(ConnectionStatus.offlineDataFrom, "a confirmed response clears the banner")
+        assertNull(ConnectionStatus.offlineDataFrom.value, "a confirmed response clears the banner")
 
         mode = Mode.SERVER_ERROR
         assertEquals(QuestFailure.SERVICE, assertFailsWith<QuestException> { repository.getQuests() }.failure)

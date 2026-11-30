@@ -117,7 +117,7 @@ fun SettingsSheetContent(
             icon = PawQuestIcons.Settings,
         )
         CompanionSettingsCard()
-        com.pawquest.localization.LanguageSelector()
+        com.pawquest.presentation.components.LanguageSelector()
         com.pawquest.presentation.theme.AppearanceSelector()
         SettingsCard(
             soundEnabled = companionSettings?.state?.soundEnabled ?: true,
