@@ -80,7 +80,7 @@ Files changed for this task:
 
 - Backend: `supabase/migrations/20261110002800_lucky_wheel.sql` (new).
 - Kotlin: `domain/model/LuckyWheel.kt`, `domain/repository/LuckyWheelRepository.kt` (new); `domain/model/PetCollection.kt` (ownership selection rule).
-- Tests: new `supabase/tests/lucky_wheel.sql`, `tools/testing/test_lucky_wheel_database.py`, `shared/src/commonTest/kotlin/com/pawquest/LuckyWheelTest.kt`; updated `supabase/tests/pet_collection_wake.sql`, `puppy.sql`, `new_companions.sql`, `tools/testing/test_database.py`, and common tests `NewCompanionsTest.kt`, `PetFeedbackCollectionTest.kt` for the deliberate ownership transition.
+- Tests: new `supabase/tests/lucky_wheel.sql`, `tools/testing/test_lucky_wheel_database.py`, `shared/src/commonTest/kotlin/com/pawquest/domain/model/LuckyWheelTest.kt`; updated `supabase/tests/pet_collection_wake.sql`, `puppy.sql`, `new_companions.sql`, `tools/testing/test_database.py`, and common tests `NewCompanionsTest.kt`, `PetFeedbackCollectionTest.kt` for the deliberate ownership transition.
 - Documentation: this contract, `LUCKY_WHEEL_IMPLEMENTATION_PLAN.md`, `docs/IMPLEMENTATION_LOG.md`. Other pre-existing working-tree changes belong to earlier tasks and were preserved.
 
 ## Pet-care gate (2026-11-12)

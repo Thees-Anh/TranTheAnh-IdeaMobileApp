@@ -16,7 +16,8 @@ PawQuest/
 │   │   └── composeResources/      # Packaged fonts, portraits, thumbnails
 │   ├── androidMain/               # Android adapters and active/legacy scene assets
 │   ├── iosMain/                   # Existing iOS platform implementations
-│   ├── commonTest/                # Shared unit tests
+│   ├── commonTest/                # Shared unit tests, same packages as the code under test
+│   ├── androidHostTest/           # JVM tests: Android scene math, layer rules
 │   └── androidDeviceTest/         # Device regression tests
 ├── iosApp/                        # Xcode host/scaffold
 ├── supabase/
@@ -76,12 +77,23 @@ Các file mẫu trước đây ở thư mục gốc đã chuyển như sau:
 | Mẫu HTML/SVG | `design/prototypes/` hoặc `design/assets/` |
 | Asset app thực sự tải | Android assets hoặc shared Compose resources |
 | Công cụ tạo/check asset | `tools/assets/` hoặc `tools/validation/` |
+| Unit test | `shared/src/commonTest/kotlin/com/pawquest/<cùng package với code được test>/` |
 | Test tích hợp/fixture | `tools/testing/` và `tools/testing/fixtures/` |
 | Thay đổi database | Migration mới có timestamp trong `supabase/migrations/` |
 | Cấu hình mẫu không chứa secret | `config/examples/` |
 | Tài liệu tính năng | `docs/features/` |
 | Ý tưởng sản phẩm | `docs/product/` |
 | Log, APK, browser profile, kết quả tạm | `build/` hoặc module `build/`, không commit |
+
+### Quy tắc phụ thuộc giữa các tầng
+
+`LayerDependencyTest` (trong `shared/src/androidHostTest/`) đọc dòng import của mọi file và báo lỗi khi:
+
+- `domain/` import `data`, `presentation`, `di`, `localization`, Compose, Android, Supabase hoặc Ktor;
+- `data/` import `presentation`, `di`, `localization` hoặc Compose;
+- `presentation/` import `data`, `di`, Supabase hoặc Ktor (chỉ đi qua use case/repository của domain).
+
+Ngoại lệ hiện có được liệt kê trong `knownExceptions` của test. Không thêm ngoại lệ mới để test qua; hãy chuyển code về đúng tầng.
 
 Giữ ổn định `docs/AI_INSTRUCTIONS.md`, `docs/ARCHITECTURE.md`, `docs/IMPLEMENTATION_LOG.md` và `docs/TEST_REPORT.md`. `.agents/skills/` và `.run/` giữ vị trí công cụ tự phát hiện. `local.properties` vẫn ở root nhưng không được commit.
 

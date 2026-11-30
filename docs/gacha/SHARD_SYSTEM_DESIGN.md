@@ -128,7 +128,7 @@ Only after the opening API is approved/deployed and client integration is verifi
 - `supabase/tests/item_case_shards.sql`
 - `tools/testing/test_database.py` (includes the new suite on both fresh replays and private/mixed-operation concurrency tests)
 - `shared/src/commonMain/kotlin/com/pawquest/domain/model/ItemCase.kt`
-- `shared/src/commonTest/kotlin/com/pawquest/ItemCaseTest.kt`
+- `shared/src/commonTest/kotlin/com/pawquest/domain/model/ItemCaseTest.kt`
 
 The SQL suite checks actual tier membership, total/exact/unequal-weight probabilities, missing catalog references, Food rejection, active and slot-mapped catalog publication, published immutability, draft visibility, prices/conversion configuration, nonnegative balances, first grants and duplicates in every tier, same-request replay/conflict, disabled-banner recovery, inactive-pool rejection, no Pet Shards from Item Cases, currency isolation, duplicate ledger IDs, inventory/shard failure rollback, owner/anon/write-denial RLS, and reserved redemption price/history/ledger links. Stackable Food behavior is preserved and the absence of multi-copy furniture is asserted. A test-only trusted redemption fixture exercises reserved history and debit structures; it is not a production endpoint.
 
