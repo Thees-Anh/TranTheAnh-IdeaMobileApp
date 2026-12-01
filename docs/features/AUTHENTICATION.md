@@ -87,8 +87,10 @@ only after a valid session AND successful `ensure_account()` return an account
 owned by the authenticated user. Network/database initialization failures fail
 closed and offer retry/sign-out. Auth refresh and expiry use the supported SDK.
 
-Android's SessionManager writes AES-GCM ciphertext atomically to `noBackupFilesDir`;
-its key lives in Android Keystore. Android backup is disabled. Passwords are
+Android's SessionManager writes AES-256-GCM ciphertext atomically to `noBackupFilesDir`;
+its non-exportable key lives in Android Keystore (`data/security/KeystoreAesGcm`).
+Sessions from earlier builds (default 128-bit key) are re-encrypted under the 256-bit
+key on first load, then the old file and key are deleted, without signing the user out. Android backup is disabled. Passwords are
 neither persisted nor kept in ViewModel/saved state, and SDK logging is disabled.
 Corrupt/unreadable persisted sessions require login. Logout removes local
 session data even if remote revocation fails; that case reports local-only

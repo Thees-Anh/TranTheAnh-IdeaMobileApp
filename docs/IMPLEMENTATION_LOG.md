@@ -18,6 +18,25 @@ Executed: 238 host tests, 0 failures; assembleDebug OK; lintDebug 0 errors (71 w
 unchanged); localization audit PASS 982 pairs; project structure PASS; `test_mvp_api.py`
 PASS 3/3 against the local SQL fixture on PostgreSQL 18. NOT TESTED on a device: the
 Settings version line (covered by the translation test and build only).
+## 2026-11-26 - Encrypted offline cache, widget and reminders; 256-bit session key
+
+- New `data/security/KeystoreAesGcm`: AES-256-GCM, non-exportable Android Keystore key,
+  random IV per write, optional associated data.
+- `AndroidOfflineCache` (account, pet, quests) now stores only ciphertext in
+  `pawquest_offline_v2`, each value bound to its cache key; tampered or undecryptable
+  values are dropped. The old plaintext `pawquest_offline` file is deleted on start.
+- `EncryptedSessionManager` used the Keystore default 128-bit AES key; it now uses a 256-bit
+  key and migrates an existing session in place (no sign-out).
+- `EncryptedStorageDeviceTest`: 5/5 passed on the Medium_Phone emulator (ciphertext on disk,
+  swapped/tampered values rejected, legacy file removed, fresh IVs, session migration).
+- Widget and reminder caches now use `data/security/EncryptedPreferences` (per-value
+  AES-256-GCM, value bound to its key): `pawquest_widget_v2` (pet name, stats, quest counts) and
+  `pawquest_alarms_v2` (quest titles, due times, Focus pet name). Existing plaintext
+  `pawquest_widget`/`pawquest_alarms` values are re-encrypted once, then the old files are deleted,
+  so an in-progress Focus alarm survives the upgrade.
+- `EncryptedStorageDeviceTest`: 6/6 passed (adds legacy migration, typed values, swap rejection).
+- Still plaintext by design: language, appearance, crash-report consent and `pawquest_companion`
+  (account ID + on/off switches, no user-entered text).
 
 ## 2026-11-26 - Production health check rewritten
 

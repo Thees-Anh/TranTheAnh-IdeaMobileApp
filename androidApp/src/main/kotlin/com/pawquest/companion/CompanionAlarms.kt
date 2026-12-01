@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import com.pawquest.PawQuestApplication
+import com.pawquest.data.security.EncryptedPreferences
 import com.pawquest.domain.model.PendingQuestReminder
 import com.pawquest.domain.model.ReminderSchedule
 import com.pawquest.domain.model.ReminderScheduleRules
@@ -27,7 +28,8 @@ data class FocusEndAlarm(val owner: String,val sessionId: String,val endAtMillis
  */
 class CompanionAlarms(private val context: Context) {
     private val manager=context.getSystemService(AlarmManager::class.java)
-    private val prefs=context.getSharedPreferences("pawquest_alarms",Context.MODE_PRIVATE)
+    // Quest titles, due times and the Focus pet name: AES-256-GCM encrypted with a Keystore key.
+    private val prefs=EncryptedPreferences(context,"pawquest_alarms_v2","pawquest.alarms.v1","pawquest_alarms")
 
     fun exactAllowed()=Build.VERSION.SDK_INT<31 || manager.canScheduleExactAlarms()
 
@@ -49,8 +51,8 @@ class CompanionAlarms(private val context: Context) {
     fun saveSchedule(schedule: ReminderSchedule) {
         val upcoming=JSONArray()
         schedule.upcoming.forEach {upcoming.put(JSONObject().put("id",it.id).put("title",it.title).put("due",it.dueAt.toString()))}
-        prefs.edit().putString("schedule",JSONObject().put("user",schedule.userId).put("now",schedule.serverNow.toString())
-            .put("tz",schedule.timezone).put("daily",schedule.hasDailyQuest).put("upcoming",upcoming).toString()).apply()
+        prefs.edit {putString("schedule",JSONObject().put("user",schedule.userId).put("now",schedule.serverNow.toString())
+            .put("tz",schedule.timezone).put("daily",schedule.hasDailyQuest).put("upcoming",upcoming).toString())}
     }
 
     fun loadSchedule(owner: String): ReminderSchedule? = try {
@@ -80,7 +82,7 @@ class CompanionAlarms(private val context: Context) {
 
     fun cancelReminders() {
         manager.cancel(intent(ACTION_REMINDER,4000));manager.cancel(intent(ACTION_REMINDER_PREPARE,4002))
-        prefs.edit().remove("schedule").apply()
+        prefs.edit {remove("schedule")}
     }
 
     // ---- Focus end -------------------------------------------------------------------------
@@ -90,14 +92,14 @@ class CompanionAlarms(private val context: Context) {
     }
 
     fun armFocusEnd(alarm: FocusEndAlarm) {
-        prefs.edit().putString("focus.owner",alarm.owner).putString("focus.session",alarm.sessionId)
-            .putLong("focus.end",alarm.endAtMillis).putString("focus.pet",alarm.petName).apply()
+        prefs.edit {putString("focus.owner",alarm.owner).putString("focus.session",alarm.sessionId)
+            .putLong("focus.end",alarm.endAtMillis).putString("focus.pet",alarm.petName)}
         set(alarm.endAtMillis,intent(ACTION_FOCUS_END,4001))
     }
 
     fun clearFocusEnd() {
         manager.cancel(intent(ACTION_FOCUS_END,4001))
-        prefs.edit().remove("focus.owner").remove("focus.session").remove("focus.end").remove("focus.pet").apply()
+        prefs.edit {remove("focus.owner").remove("focus.session").remove("focus.end").remove("focus.pet")}
     }
 
     fun clearAll() {cancelReminders();clearFocusEnd()}

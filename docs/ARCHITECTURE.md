@@ -316,10 +316,17 @@ The shared localization catalog pairs English/Vietnamese system copy and numbere
 
 `data/offline/OfflineCache` keeps the last confirmed JSON for the account,
 pet + wallet (`pet_state`) and the quest list, app-private and cleared on
-sign-out or account switch. Repositories return it only for reads when the
+sign-out or account switch. On Android every value is AES-256-GCM encrypted with a
+Keystore key, the cache key bound as associated data; an unreadable value is dropped
+and reads as missing. The pre-encryption plaintext file `pawquest_offline` is deleted. Repositories return it only for reads when the
 network fails or the session cannot refresh, and `ConnectionStatus` drives the
 offline banner. Writes (care, purchases, Focus, quest edits) always go to the
 server; nothing cached is replayed or used to grant rewards.
+
+The widget snapshot (`pawquest_widget_v2`) and the reminder/Focus alarm cache
+(`pawquest_alarms_v2`) use `data/security/EncryptedPreferences`: the same per-value
+AES-256-GCM with a Keystore key, each value bound to its preference key. Older
+plaintext files are re-encrypted once and deleted.
 
 ## Appearance
 

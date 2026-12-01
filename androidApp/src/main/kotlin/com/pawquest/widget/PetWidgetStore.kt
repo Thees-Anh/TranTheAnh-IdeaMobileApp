@@ -6,16 +6,17 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
-import androidx.core.content.edit
 import com.pawquest.MainActivity
 import com.pawquest.R
+import com.pawquest.data.security.EncryptedPreferences
 import com.pawquest.domain.model.*
 import java.time.*
 import java.time.format.DateTimeFormatter
 
 /** A last-verified display cache. No local decay, rewards, quest completion or care. */
 class PetWidgetStore(private val context: Context) {
-    private val prefs=context.getSharedPreferences("pawquest_widget",Context.MODE_PRIVATE)
+    // Pet name, stats and quest counts: AES-256-GCM encrypted with a Keystore key.
+    private val prefs=EncryptedPreferences(context,"pawquest_widget_v2","pawquest.widget.v1","pawquest_widget")
     private val manager=AppWidgetManager.getInstance(context)
     private fun ids()=manager.getAppWidgetIds(ComponentName(context,PetWidgetProvider::class.java))
     fun hasWidgets()=ids().isNotEmpty()
