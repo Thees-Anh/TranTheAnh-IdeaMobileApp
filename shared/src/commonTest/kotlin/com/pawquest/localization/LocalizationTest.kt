@@ -41,6 +41,20 @@ class LocalizationTest {
         }
         AuthFailure.entries.forEach { assertNotEquals(it.userMessage, translate(it.userMessage, AppLanguage.VIETNAMESE)) }
     }
+    @Test fun versionLineAndStreakAreFullyTranslated() {
+        assertEquals("PawQuest 1.0.0 · Dành cho những khoảnh khắc nhỏ",
+            translate("PawQuest 1.0.0 · Made for little moments", AppLanguage.VIETNAMESE))
+        assertEquals("PawQuest · Dành cho những khoảnh khắc nhỏ",
+            translate("PawQuest · Made for little moments", AppLanguage.VIETNAMESE))
+        assertEquals("Chuỗi 3 ngày", translate("3 day streak", AppLanguage.VIETNAMESE))
+        assertEquals("Chuỗi 3 ngày · Cao nhất 7", translate("3 day streak · Best 7", AppLanguage.VIETNAMESE))
+    }
+    @Test fun catalogHasNoEncodingDamage() {
+        // A lost non-ASCII character (e.g. "·" saved as "?") must never reach the UI again.
+        translationPairs().forEach { (en, vi) ->
+            listOf(en, vi).forEach { assertFalse(Regex("\\w \\? \\w").containsMatchIn(it) || '�' in it, it) }
+        }
+    }
     @Test fun catalogPairsKeepPlaceholderSets() {
         val placeholder = Regex("\\{\\d+\\}")
         translationPairs().forEach { (en, vi) ->

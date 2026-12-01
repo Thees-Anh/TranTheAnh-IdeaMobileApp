@@ -42,7 +42,7 @@ import com.pawquest.presentation.theme.PawQuestTheme
     LaunchedEffect(claimed,state.session?.id) {
         if(claimed && !celebrated) {
             celebrated=true
-            if(requested && (receipt?.coins ?: 0)>0) flight=state.session?.id
+            if(requested && receipt.coins>0) flight=state.session?.id
             scale.snapTo(.75f)
             scale.animateTo(1f,spring(dampingRatio=.65f,stiffness=220f))
         }

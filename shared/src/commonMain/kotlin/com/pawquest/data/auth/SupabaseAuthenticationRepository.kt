@@ -134,7 +134,7 @@ class SupabaseAuthenticationRepository(
             check(bundle.profile.id == user?.id) { "Unexpected account owner" }
             if (!signingOut && generation == expectedGeneration) {
                 val account = UserAccount(
-                    userId = bundle.profile.id, email = user?.email, displayName = bundle.profile.displayName,
+                    userId = bundle.profile.id, email = user.email, displayName = bundle.profile.displayName,
                     petId = bundle.pet.id, petName = bundle.pet.name, coins = bundle.wallet.coins, petXp = bundle.pet.xp,
                 )
                 // Another account's cached data must never be shown to this one.

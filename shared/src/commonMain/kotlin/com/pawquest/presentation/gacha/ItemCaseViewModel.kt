@@ -229,7 +229,7 @@ class ItemCaseViewModel(
     fun openAgain() {
         val current=state.value
         val config=current.case?.configuration ?: return
-        if(current.phase!=ItemCasePhase.RewardRevealed || current.case?.banner?.enabled!=true ||
+        if(current.phase!=ItemCasePhase.RewardRevealed || current.case.banner.enabled!=true ||
             current.refreshing || (current.coins ?: -1)<config.priceCoins) return
         retire(openAgain=true)
     }

@@ -1,5 +1,24 @@
 # Implementation log
 
+## 2026-12-01 - Full-test follow-up, batch 1 (small fixes)
+
+- Settings version line: the English text showed "PawQuest ? Made for little moments" (the "·"
+  was lost to an encoding error). It now reads "PawQuest <versionName> · Made for little
+  moments"; the host passes `BuildConfig.VERSION_NAME` to `App(versionName=...)`, exposed as
+  `LocalAppVersionName` (blank keeps the line without a number).
+- Vietnamese streak labels: "{0} ngày streak" → "Chuỗi {0} ngày" (also the "Best" variant).
+- Removed 8 unnecessary safe calls flagged by the Kotlin compiler (auth repository,
+  Item Case view model, Pet Home retry buttons, reward claim screen).
+- `tools/testing/test_mvp_api.py`: expected food 4/5 instead of 3/4, because 150 XP reaches
+  level 2 and the progression level gift adds one food (migration 20261109002000).
+- New `LocalizationTest` cases: version/streak translations and a catalog check that rejects
+  " ? " encoding damage or U+FFFD.
+
+Executed: 238 host tests, 0 failures; assembleDebug OK; lintDebug 0 errors (71 warnings,
+unchanged); localization audit PASS 982 pairs; project structure PASS; `test_mvp_api.py`
+PASS 3/3 against the local SQL fixture on PostgreSQL 18. NOT TESTED on a device: the
+Settings version line (covered by the translation test and build only).
+
 ## 2026-11-26 - Production health check rewritten
 
 - `supabase/tests/verification.sql` now matches the full economy (signed Coins ledger,

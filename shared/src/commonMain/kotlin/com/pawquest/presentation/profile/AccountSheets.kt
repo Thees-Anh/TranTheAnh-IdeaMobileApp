@@ -755,8 +755,10 @@ private fun SettingsCard(
                     style = PawQuestTheme.typography.labelSmall,
                     color = colors.textMuted,
                 )
+                val versionName = com.pawquest.presentation.components.LocalAppVersionName.current
                 Text(
-                    text = tr("PawQuest ? Made for little moments"),
+                    text = if (versionName.isBlank()) tr("PawQuest · Made for little moments")
+                        else tr("PawQuest $versionName · Made for little moments"),
                     style = PawQuestTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                     color = colors.textSecondary,
                 )

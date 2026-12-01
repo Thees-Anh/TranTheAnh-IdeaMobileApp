@@ -61,6 +61,7 @@ class MainActivity : ComponentActivity() {
                     legalLinks=com.pawquest.presentation.components.LegalLinks(BuildConfig.PRIVACY_POLICY_URL,BuildConfig.ACCOUNT_DELETION_URL),
                     telemetry=(application as PawQuestApplication).telemetry,
                     versionCode=BuildConfig.VERSION_CODE,
+                    versionName=BuildConfig.VERSION_NAME,
                     storeUrl="https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}")
             }
         }

@@ -420,7 +420,8 @@ Level-up celebrations. Respects Silent mode and Do Not Disturb.|Âm thanh lên c
 Haptic Vibration|Rung phản hồi
 Tactile feedback when tapping controls and earning coins|Rung khi chạm nút và nhận Xu
 Application Version|Phiên bản ứng dụng
-PawQuest ? Made for little moments|PawQuest · Dành cho những khoảnh khắc nhỏ
+PawQuest · Made for little moments|PawQuest · Dành cho những khoảnh khắc nhỏ
+PawQuest {0} · Made for little moments|PawQuest {0} · Dành cho những khoảnh khắc nhỏ
 Daily Streak|Chuỗi ngày liên tiếp
 Syncing your little wins...|Đang đồng bộ thành quả nhỏ...
 {0} day streak, completion days in UTC|Chuỗi {0} ngày, tính ngày hoàn thành theo UTC
@@ -949,7 +950,7 @@ One small step is still progress.|Một bước nhỏ cũng là tiến bộ.
 Today's quests will appear here.|Nhiệm vụ hôm nay sẽ hiển thị ở đây.
 Shops and activities will appear here.|Cửa hàng và hoạt động sẽ hiển thị ở đây.
 Hello, {0}!|Xin chào, {0}!
-{0} day streak|{0} ngày streak
+{0} day streak|Chuỗi {0} ngày
 Today's progress|Tiến độ hôm nay
 {0}/{1} quests|{0}/{1} nhiệm vụ
 Plan your first quest|Lên kế hoạch cho nhiệm vụ đầu tiên
@@ -973,7 +974,7 @@ Every quest is done. Enjoy your rest!|Mọi nhiệm vụ đã xong. Nghỉ ngơi
 {0} min · {1}|{0} phút · {1}
 Start focus|Bắt đầu tập trung
 {0} more days to the {1} badge|Còn {0} ngày nữa để đạt huy hiệu {1}
-{0} day streak · Best {1}|{0} ngày streak · Cao nhất {1}
+{0} day streak · Best {1}|Chuỗi {0} ngày · Cao nhất {1}
 completed|đã hoàn thành
 not completed|chưa hoàn thành
 Every achievement starts with one small step.|Mọi thành tựu đều bắt đầu từ một bước nhỏ.

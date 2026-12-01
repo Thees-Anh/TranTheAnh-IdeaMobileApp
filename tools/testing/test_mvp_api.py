@@ -51,9 +51,10 @@ def main():
             assert rpc('equipment_set',dict(p_slot='HEAD',p_item_id='e1000000-0000-0000-0000-000000000002'))[0]['slot']=='HEAD'
     assert rpc('shop_purchase',dict(p_item_id='e1000000-0000-0000-0000-000000000005',p_quantity=1,p_request_id=uid()))['status']=='purchased'
     rpc('room_set',dict(p_slot='BED',p_item_id='e1000000-0000-0000-0000-000000000005'))
-    pet=rpc('pet_state');assert pet['coins']==50 and pet['pet']['xp']==150 and pet['food_quantity']==3
+    # 150 XP crosses into level 2: the progression level gift adds 1 food (3 after feeding + 1 gift).
+    pet=rpc('pet_state');assert pet['coins']==50 and pet['pet']['xp']==150 and pet['food_quantity']==4
     assert len(rpc('equipment_state'))==1 and len(rpc('room_state'))==1
-    print('PASS SQL-backed API journey: register/initialize -> quest -> 3 server-timed rewards -> food/feed -> hat/equip -> bed/place; 50 Coins, 150 XP, food 3')
+    print('PASS SQL-backed API journey: register/initialize -> quest -> 3 server-timed rewards -> food/feed -> hat/equip -> bed/place -> level gift; 50 Coins, 150 XP, food 4')
     request('/__test/drop_next?rpc=shop_purchase')
     intent=dict(p_item_id='e1000000-0000-0000-0000-000000000001',p_quantity=1,p_request_id=uid())
     lost=False
@@ -61,7 +62,7 @@ def main():
     except (ConnectionError,OSError): lost=True
     assert lost,'Expected a dropped response after SQL commit'
     retried=rpc('shop_purchase',intent)
-    assert retried['receipt']['balance_after']==40 and rpc('pet_state')['food_quantity']==4
+    assert retried['receipt']['balance_after']==40 and rpc('pet_state')['food_quantity']==5
     print('PASS committed purchase with lost HTTP response -> same request retry: one debit/grant')
     request('/auth/v1/logout',{})
     rpc('ensure_account',status=401)

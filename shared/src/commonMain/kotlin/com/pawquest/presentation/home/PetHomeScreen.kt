@@ -96,7 +96,7 @@ fun PetHomeScreen(
                 PawQuestCard(variant=CardVariant.SoftTint) {
                     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
                         Text(tr(error),color=c.error,style=PawQuestTheme.typography.bodyMedium)
-                        PawQuestButton("Retry",{controller?.retry?.invoke()},enabled=!state.busy)
+                        PawQuestButton("Retry",{controller.retry()},enabled=!state.busy)
                     }
                 }
             }
@@ -128,7 +128,7 @@ fun PetHomeScreen(
                                     Text(tr(if(state?.pendingAction!=null && !state.busy) "Action pending · tap Retry" else if(busy) "Caring..." else if(sleeping) "Tap your pet to wake up" else "Tap your pet to say hello"),
                                         style=PawQuestTheme.typography.labelSmall,color=c.textSecondary)
                                 }
-                                if(state?.error!=null && !state.busy) PawQuestButton("Retry",{controller?.retry?.invoke()},
+                                if(state?.error!=null && !state.busy) PawQuestButton("Retry",{controller.retry()},
                                     modifier=Modifier.fillMaxWidth(),size=ButtonSize.Small)
                                 if(bistro!=null) TextButton(onClick={bistroOpen=true},modifier=Modifier.align(Alignment.CenterHorizontally)) {Text(tr("PawQuest Bistro"))}
                                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {

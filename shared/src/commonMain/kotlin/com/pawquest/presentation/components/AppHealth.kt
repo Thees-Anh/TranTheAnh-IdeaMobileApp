@@ -19,6 +19,9 @@ import com.pawquest.presentation.theme.PawQuestTheme
 /** Crash reporting for the composition (screen context and the Settings switch). */
 val LocalTelemetry=staticCompositionLocalOf<Telemetry> {NoOpTelemetry}
 
+/** Installed build's version name (Android versionName); blank when the host does not provide one. */
+val LocalAppVersionName=staticCompositionLocalOf {""}
+
 /** Shown when the server's minimum version is above this build; nothing else is reachable. */
 @Composable
 fun UpdateRequiredScreen(storeUrl: String,modifier: Modifier=Modifier) {

@@ -54,6 +54,7 @@ fun App(
     legalLinks: com.pawquest.presentation.components.LegalLinks = com.pawquest.presentation.components.LegalLinks(),
     telemetry: com.pawquest.domain.telemetry.Telemetry = com.pawquest.domain.telemetry.NoOpTelemetry,
     versionCode: Int = 0,
+    versionName: String = "",
     storeUrl: String = "",
 ) {
     val resolvedContainer = container ?: remember { createAppContainer() }
@@ -73,7 +74,8 @@ fun App(
         updateRequired = resolvedContainer.koin.get<com.pawquest.domain.repository.AppUpdateCheck>().required(versionCode)
     }
     CompositionLocalProvider(com.pawquest.presentation.components.LocalLegalLinks provides legalLinks,
-        com.pawquest.presentation.components.LocalTelemetry provides telemetry) {
+        com.pawquest.presentation.components.LocalTelemetry provides telemetry,
+        com.pawquest.presentation.components.LocalAppVersionName provides versionName) {
     PawQuestTheme { com.pawquest.presentation.components.PortraitFrame {
         val signedIn = session as? AuthenticationState.SignedIn
         if (updateRequired) {
