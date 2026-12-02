@@ -61,7 +61,7 @@ HTTP status and a fixed transport classification only; tokens, response bodies a
 Corporate HTTPS inspection can also cause a connection error even when Windows
 can reach Supabase. On the development emulator, a verified HTTPS probe observed
 `Trust anchor for certification path not found` with a certificate issued by
-Vingroup Web Gateway. Use an approved network without interception, or ask IT
+the corporate network's HTTPS inspection gateway. Use an approved network without interception, or ask IT
 for an approved Android development trust setup. Do not disable certificate or
 hostname verification to make login work. A successful ping does not verify TLS.
 
