@@ -55,6 +55,9 @@ Ledger là **append‑only** (trigger chặn UPDATE/DELETE). Không sửa hay xo
 
 **Cộng/trừ Coins thủ công** (tài khoản test, hỗ trợ người dùng): `supabase/operations/grant_test_coins.sql` (cần migration 037). Mỗi lần ghi một dòng `admin_grant` có lý do vào ledger; số âm để thu hồi, không bao giờ xuống dưới 0; tối đa 100000/lần; chạy lại cùng `p_request_id` không cộng hai lần. Không sửa thẳng `wallets.coins` (làm hỏng kiểm tra `coins_vs_ledger`).
 
+**Thưởng chào mừng** (migration 038): mỗi tài khoản **mới** nhận `app_config.welcome_bonus_coins` Coins (mặc định 500) một lần, ghi thành dòng `welcome_bonus` trong ledger. Đổi mức hoặc tắt (0) không cần phát hành app:
+`update public.app_config set welcome_bonus_coins = 500 where singleton;` — chỉ ảnh hưởng tài khoản tạo sau đó; tài khoản cũ dùng `grant_test_coins.sql`.
+
 ### 4.4 Migration lỗi
 1. Mỗi migration là một transaction: nếu lỗi giữa chừng thì không có gì được áp.
 2. Nếu migration đã commit nhưng gây lỗi: **không** chỉnh sửa file migration cũ; viết migration mới để sửa (roll‑forward).

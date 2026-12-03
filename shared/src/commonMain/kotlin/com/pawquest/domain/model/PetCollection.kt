@@ -17,9 +17,20 @@ object PetArtworkRegistry {
     fun find(key: String): PetArtwork?=entries[key]
 }
 
+/** What a collection card offers: only AVAILABLE pets can be chosen. */
+enum class PetCardStatus { SELECTED, AVAILABLE, LOCKED, NEEDS_UPDATE }
+
 object PetUnlockRules {
     @Suppress("UNUSED_PARAMETER")
     fun canSelect(species: PetSpecies,level: Long)=species.unlocked && PetArtworkRegistry.find(species.rendererKey)!=null
+    fun status(species: PetSpecies,activeCode: String?): PetCardStatus=when {
+        species.code==activeCode -> PetCardStatus.SELECTED
+        !species.unlocked -> PetCardStatus.LOCKED
+        PetArtworkRegistry.find(species.rendererKey)==null -> PetCardStatus.NEEDS_UPDATE
+        else -> PetCardStatus.AVAILABLE
+    }
+    /** Selected first, then pets you can switch to, then locked ones (server order within each group). */
+    fun displayOrder(species: List<PetSpecies>,activeCode: String?)=species.sortedBy { status(it,activeCode).ordinal }
     fun nextMilestones(level: Long): List<Long> {
         val first=(level/5+1)*5
         return List(4) {first+it*5}

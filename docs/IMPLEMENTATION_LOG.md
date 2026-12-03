@@ -1,5 +1,28 @@
 # Implementation log
 
+## 2026-12-03 - Tester feedback: locked pets, welcome bonus (migration 038)
+
+- Pet collection (Wardrobe → Pets, Explore → Collection): each card has a status
+  (`PetUnlockRules.status`: SELECTED / AVAILABLE / LOCKED / NEEDS_UPDATE) shown as a small
+  chip in the image corner; artwork stays in full colour. Locked pets have **no** select
+  button; the list shows the selected pet first, then unlocked ones, then locked ones.
+  Test `PetCardStatusTest`.
+- Optional update notice: `PlayAvailableUpdateSource` asks Google Play (In-App Updates
+  `com.google.android.play:app-update:2.1.0`) whether a newer build exists; `UpdateAvailableDialog`
+  (mascot, "Update now" opens the Play listing, "Later" hides that version for 24 h via
+  `UpdatePromptPolicy`, test `UpdatePromptPolicyTest`). Forced updates still use `app_status`.
+  Debug preview: `adb shell am start -n com.pawquest/.MainActivity --ei pawquest_debug_update 99999`.
+- `20261203003800_welcome_bonus.sql`: new accounts get `app_config.welcome_bonus_coins`
+  (default 500, 0..10000) once, as a `welcome_bonus` ledger row credited when the pet row is
+  created (both the auth trigger and `ensure_account` paths); unique per account; existing
+  accounts unchanged. The SQL harness sets the bonus to 0 for the legacy suites (they assume
+  0 starting Coins); `supabase/tests/welcome_bonus.sql` covers the bonus.
+
+Executed: 246 host tests, 0 failures; lintRelease 0 errors; strict dependency verification; localization PASS 1006 pairs;
+`test_database.py` PASS (two replays, 19/19 verification, concurrency suites); fresh local DB
+with default config: new account 500 Coins, migration_status 38/38, verification 19/19.
+Emulator (debug): pet cards with corner chips, update dialog shown via the debug flag, "Later" stored. NOT TESTED: the real Play update detection (only works for installs from Play).
+
 ## 2026-12-03 - Operator Coin grants (migration 037)
 
 - `20261203003700_admin_coin_grants.sql`: new ledger kind `admin_grant` (signed, non-zero,

@@ -62,6 +62,8 @@ def main():
             assert sql(db, f"select quantity=0 from public.user_inventory where user_id='{existing_user}';").stdout.strip() == b't', 'inventory migration refilled spent food'
             assert sql(db, f"select exists(select 1 from public.wallets w join public.pets p using(user_id) where user_id='{existing_user}');").stdout.strip() == b't'
             sql(db, f"alter table public.user_pet_unlocks disable trigger receipt_immutable; delete from public.user_pet_unlocks where user_id='{existing_user}'; alter table public.user_pet_unlocks enable trigger receipt_immutable; delete from public.pet_food_inventory where user_id='{existing_user}'; delete from public.pets where user_id='{existing_user}'; delete from public.wallets where user_id='{existing_user}'; delete from public.profiles where id='{existing_user}'; delete from auth.users where id='{existing_user}';")
+            # Legacy suites assume new accounts start at 0 Coins; welcome_bonus.sql covers the bonus.
+            sql(db, "update public.app_config set welcome_bonus_coins=0 where singleton;")
             sql(db, file=ROOT / 'supabase/tests/integrity.sql')
             sql(db, file=ROOT / 'supabase/tests/auth_initialization.sql')
             sql(db, file=ROOT / 'supabase/tests/quest_definitions.sql')
@@ -94,6 +96,7 @@ def main():
             sql(db, file=ROOT / 'supabase/tests/widget_streak.sql')
             sql(db, file=ROOT / 'supabase/tests/app_config.sql')
             sql(db, file=ROOT / 'supabase/tests/admin_coin_grants.sql')
+            sql(db, file=ROOT / 'supabase/tests/welcome_bonus.sql')
             health = sql(db, file=ROOT / 'supabase/tests/verification.sql').stdout.decode('utf-8', 'replace')
             rows = [line.split('|') for line in health.splitlines() if line.count('|') >= 4]
             assert len(rows) == 19 and all(r[3] == 'PASS' for r in rows), health

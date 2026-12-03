@@ -44,6 +44,9 @@ class MainActivity : ComponentActivity() {
         applySystemBars(dark = false)
         val container = (application as PawQuestApplication).container
         val googleSignIn = CredentialManagerGoogleSignIn.createOrNull(this)
+        // Debug builds can preview the update notice: adb shell am start -n com.pawquest/.MainActivity --ei pawquest_debug_update 99999
+        val debugUpdate = if (BuildConfig.DEBUG) intent.getIntExtra("pawquest_debug_update", 0).takeIf { it > 0 } else null
+        val availableUpdate = PlayAvailableUpdateSource(this, BuildConfig.VERSION_CODE, debugUpdate)
         setContent {
             // Status/navigation bar icons follow the in-app appearance, not only the system setting.
             val dark = com.pawquest.presentation.theme.isAppInDarkTheme()
@@ -64,7 +67,8 @@ class MainActivity : ComponentActivity() {
                     versionCode=BuildConfig.VERSION_CODE,
                     versionName=BuildConfig.VERSION_NAME,
                     storeUrl="https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}",
-                    googleSignIn=googleSignIn)
+                    googleSignIn=googleSignIn,
+                    availableUpdate=availableUpdate)
             }
         }
     }

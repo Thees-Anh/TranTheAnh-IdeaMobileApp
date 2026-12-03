@@ -349,6 +349,9 @@ Selected companion|Bạn đồng hành đã chọn
 Keep completing Quests to unlock this pet.|Tiếp tục hoàn thành nhiệm vụ để mở khóa thú cưng này.
 Update the app to install this pet's artwork.|Cập nhật ứng dụng để có hình ảnh thú cưng này.
 Unlocked and ready to join you.|Đã mở khóa và sẵn sàng đồng hành.
+Unlocked|Đã mở khóa
+Locked|Chưa mở khóa
+Update required|Cần cập nhật
 Your accessories stay saved; this companion doesn't have accessory illustrations yet.|Trang bị vẫn được lưu; bạn đồng hành này chưa có hình phụ kiện.
 Use {0}|Chọn {0}
 Lv. {0} companion|Bạn đồng hành cấp {0}
@@ -558,6 +561,8 @@ Privacy Policy|Chính sách quyền riêng tư
 Please update PawQuest|Vui lòng cập nhật PawQuest
 This version is no longer supported. Update to keep your pet, Coins and quests safe.|Phiên bản này không còn được hỗ trợ. Hãy cập nhật để giữ an toàn cho thú cưng, Coins và nhiệm vụ của bạn.
 Update now|Cập nhật ngay
+A new update is ready!|Đã có bản cập nhật mới!
+Update PawQuest on Google Play for the latest fixes and improvements. Your pet and Coins stay safe.|Cập nhật PawQuest trên Google Play để nhận các bản sửa lỗi và cải tiến mới nhất. Thú cưng và Xu của bạn vẫn được giữ nguyên.
 Head · 1 item per slot|Đầu · 1 món mỗi vị trí
 Face · 1 item per slot|Mặt · 1 món mỗi vị trí
 Neck · 1 item per slot|Cổ · 1 món mỗi vị trí

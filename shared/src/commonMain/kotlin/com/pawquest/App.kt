@@ -58,6 +58,8 @@ fun App(
     storeUrl: String = "",
     /** Google account picker of the host; null when Google sign-in isn't configured in this build. */
     googleSignIn: com.pawquest.domain.model.GoogleCredentialSource? = null,
+    /** Optional store update source (Google Play); null skips the update notice. */
+    availableUpdate: com.pawquest.domain.repository.AvailableUpdateSource? = null,
 ) {
     val resolvedContainer = container ?: remember { createAppContainer() }
     DisposableEffect(resolvedContainer) {
@@ -75,11 +77,23 @@ fun App(
     LaunchedEffect(versionCode) {
         updateRequired = resolvedContainer.koin.get<com.pawquest.domain.repository.AppUpdateCheck>().required(versionCode)
     }
+    // Optional update offered by the store; postponing hides it for a day.
+    var offeredUpdate by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(availableUpdate, versionCode) {
+        offeredUpdate = availableUpdate?.availableVersionCode()?.takeIf { it > versionCode }
+    }
     CompositionLocalProvider(com.pawquest.presentation.components.LocalLegalLinks provides legalLinks,
         com.pawquest.presentation.components.LocalTelemetry provides telemetry,
         com.pawquest.presentation.components.LocalAppVersionName provides versionName) {
     PawQuestTheme { com.pawquest.presentation.components.PortraitFrame {
         val signedIn = session as? AuthenticationState.SignedIn
+        val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+        offeredUpdate?.takeIf { !updateRequired && storeUrl.startsWith("https://") }?.let { offered ->
+            com.pawquest.presentation.components.UpdateAvailableDialog(
+                onUpdate = { offeredUpdate = null; runCatching { uriHandler.openUri(storeUrl) } },
+                onLater = { offeredUpdate = null; availableUpdate?.postpone(offered) },
+            )
+        }
         if (updateRequired) {
             com.pawquest.presentation.components.UpdateRequiredScreen(storeUrl)
         } else if (signedIn == null) {

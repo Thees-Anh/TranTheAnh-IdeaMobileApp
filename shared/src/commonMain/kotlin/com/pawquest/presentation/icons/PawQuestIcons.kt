@@ -89,6 +89,12 @@ object PawQuestIcons {
         path = "M12,3 L2,20 L22,20 Z M12,9 L12,14 M12,17 L12.01,17",
     )
 
+    // Lock (locked content)
+    val Lock: ImageVector = buildVector(
+        name = "Lock",
+        path = "M6,11 L18,11 L18,21 L6,21 Z M8,11 L8,7.5 A4,4 0 0,1 16,7.5 L16,11 M12,15 L12,17.5",
+    )
+
     // Refresh / Retry
     val Refresh: ImageVector = buildVector(
         name = "Refresh",
