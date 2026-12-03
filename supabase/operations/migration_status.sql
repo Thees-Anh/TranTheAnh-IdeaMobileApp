@@ -42,7 +42,8 @@ with checks(migration, applied) as (values
  ('20261112003300_gacha_pet_care_gate',      exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='pawquest_private' and p.proname='gacha_care_block')),
  ('20261112003400_widget_streak',            exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='pawquest_private' and p.proname='widget_context' and p.prosrc like '%current_streak%')),
  ('20261120003500_account_deletion_pet_names', exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='delete_my_account' and p.prosrc like '%pet_species%')),
- ('20261126003600_app_config',               to_regclass('public.app_config') is not null)
+ ('20261126003600_app_config',               to_regclass('public.app_config') is not null),
+ ('20261203003700_admin_coin_grants',        exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='pawquest_private' and p.proname='admin_grant_coins'))
 )
 select migration, case when applied then 'applied' else 'MISSING' end as status
 from checks order by applied, migration;

@@ -1,5 +1,22 @@
 # Implementation log
 
+## 2026-12-03 - Operator Coin grants (migration 037)
+
+- `20261203003700_admin_coin_grants.sql`: new ledger kind `admin_grant` (signed, non-zero,
+  at most ±100000 per row, `note` required, `request_id` idempotent) applied by triggers that
+  lock the wallet, refuse negative balances and deleted accounts, and set
+  `wallets.coins = balance_after` like the other legs. Operator helper
+  `pawquest_private.admin_grant_coins(email, coins, note, request_id)`; not executable by
+  anon/authenticated/service_role, and clients still cannot insert ledger rows.
+- `supabase/operations/grant_test_coins.sql` (SQL Editor), `migration_status.sql` (37 checks),
+  RUNBOOK §4.3.
+- Test `supabase/tests/admin_coin_grants.sql`: privileges, email match, replay, negative
+  adjustment floor, shape rules, append-only, wallet = ledger sum, no XP, deleted accounts.
+
+Executed: `tools/testing/test_database.py` on PostgreSQL 18 (disposable local cluster): two
+fresh replays with all SQL suites + 19/19 verification checks, concurrency suites PASS.
+NOT TESTED on the hosted project (migration not applied yet).
+
 ## 2026-12-01 - Full-test follow-up, batch 1 (small fixes)
 
 - Settings version line: the English text showed "PawQuest ? Made for little moments" (the "·"

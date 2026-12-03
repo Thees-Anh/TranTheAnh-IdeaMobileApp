@@ -53,6 +53,8 @@ Ledger là **append‑only** (trigger chặn UPDATE/DELETE). Không sửa hay xo
 3. Viết **migration bù** (bút toán điều chỉnh có lý do, qua RPC/trigger hiện có hoặc migration mới đã review), thử trên staging với bản sao dữ liệu ẩn danh, rồi áp production.
 4. Chạy lại `verification.sql`.
 
+**Cộng/trừ Coins thủ công** (tài khoản test, hỗ trợ người dùng): `supabase/operations/grant_test_coins.sql` (cần migration 037). Mỗi lần ghi một dòng `admin_grant` có lý do vào ledger; số âm để thu hồi, không bao giờ xuống dưới 0; tối đa 100000/lần; chạy lại cùng `p_request_id` không cộng hai lần. Không sửa thẳng `wallets.coins` (làm hỏng kiểm tra `coins_vs_ledger`).
+
 ### 4.4 Migration lỗi
 1. Mỗi migration là một transaction: nếu lỗi giữa chừng thì không có gì được áp.
 2. Nếu migration đã commit nhưng gây lỗi: **không** chỉnh sửa file migration cũ; viết migration mới để sửa (roll‑forward).
