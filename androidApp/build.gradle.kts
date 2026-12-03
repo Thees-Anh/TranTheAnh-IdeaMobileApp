@@ -146,6 +146,9 @@ dependencies {
     implementation(libs.koin.core)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.playServices)
+    implementation(libs.googleid)
 
     implementation(libs.compose.uiToolingPreview)
     debugImplementation(libs.compose.uiTooling)
@@ -161,6 +164,8 @@ android {
         buildConfigField("String", "PRIVACY_POLICY_URL", quoted(privacyPolicyUrl))
         buildConfigField("String", "ACCOUNT_DELETION_URL", quoted(accountDeletionUrl))
         buildConfigField("boolean", "CRASHLYTICS_CONFIGURED", firebaseConfigured.toString())
+        // OAuth *Web* client ID (public, not a secret). Blank hides "Continue with Google".
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", quoted(publicSetting("PAWQUEST_GOOGLE_WEB_CLIENT_ID")))
         applicationId = "com.pawquest"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()

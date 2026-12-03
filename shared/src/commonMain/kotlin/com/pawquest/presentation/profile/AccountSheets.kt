@@ -81,6 +81,8 @@ fun SettingsSheetContent(
     logoutBusy: Boolean = false,
     logoutError: String? = null,
     onDeleteAccount: ((String) -> Unit)? = null,
+    /** Re-authenticates with Google instead of a password; null hides the option. */
+    onDeleteWithGoogle: (() -> Unit)? = null,
 ) {
     val colors = PawQuestTheme.colors
     var showLogoutConfirm by remember { mutableStateOf(false) }
@@ -91,6 +93,9 @@ fun SettingsSheetContent(
     var hapticsEnabled by rememberSaveable { mutableStateOf(true) }
     val petXp = petState.snapshot?.pet?.progress?.totalXp ?: account.petXp
     val petName = petState.snapshot?.pet?.name ?: account.petName
+    val googleDelete = onDeleteWithGoogle.takeIf { com.pawquest.domain.model.SignInMethod.GOOGLE in account.signInMethods }
+    // A Google-only identity has no password to type; offer the field only when one can exist.
+    val passwordDelete = com.pawquest.domain.model.SignInMethod.PASSWORD in account.signInMethods || googleDelete == null
 
     Column(
         modifier = modifier
@@ -172,7 +177,10 @@ fun SettingsSheetContent(
                         style = PawQuestTheme.typography.bodyMedium,
                         color = colors.textSecondary,
                     )
-                    OutlinedTextField(
+                    if (googleDelete != null) com.pawquest.presentation.components.GoogleSignInButton(
+                        onClick = googleDelete, label = "Confirm with Google", loading = logoutBusy)
+                    if (googleDelete != null && passwordDelete) com.pawquest.presentation.components.OrDivider()
+                    if (passwordDelete) OutlinedTextField(
                         value = deletePassword,
                         onValueChange = { deletePassword = it },
                         label = { Text(tr("Enter your password to confirm")) },
@@ -188,7 +196,7 @@ fun SettingsSheetContent(
                 }
             },
             confirmButton = {
-                PawQuestButton(
+                if (passwordDelete) PawQuestButton(
                     text = "Delete permanently",
                     onClick = { onDeleteAccount(deletePassword) },
                     variant = ButtonVariant.Primary,

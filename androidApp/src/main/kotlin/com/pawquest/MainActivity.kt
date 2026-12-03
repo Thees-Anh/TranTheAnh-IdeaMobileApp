@@ -43,6 +43,7 @@ class MainActivity : ComponentActivity() {
         requestedRoute=intent.getStringExtra("pawquest_destination")
         applySystemBars(dark = false)
         val container = (application as PawQuestApplication).container
+        val googleSignIn = CredentialManagerGoogleSignIn.createOrNull(this)
         setContent {
             // Status/navigation bar icons follow the in-app appearance, not only the system setting.
             val dark = com.pawquest.presentation.theme.isAppInDarkTheme()
@@ -62,7 +63,8 @@ class MainActivity : ComponentActivity() {
                     telemetry=(application as PawQuestApplication).telemetry,
                     versionCode=BuildConfig.VERSION_CODE,
                     versionName=BuildConfig.VERSION_NAME,
-                    storeUrl="https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}")
+                    storeUrl="https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}",
+                    googleSignIn=googleSignIn)
             }
         }
     }

@@ -1,5 +1,6 @@
 package com.pawquest.domain.usecase
 
+import com.pawquest.domain.model.GoogleIdToken
 import com.pawquest.domain.repository.AuthenticationRepository
 
 class ManageAuthentication(private val repository: AuthenticationRepository) {
@@ -12,4 +13,6 @@ class ManageAuthentication(private val repository: AuthenticationRepository) {
     suspend fun completePasswordReset(email: String, code: String, newPassword: String) =
         repository.completePasswordReset(email.trim(), code.filter(Char::isDigit), newPassword)
     suspend fun deleteAccount(password: String) = repository.deleteAccount(password)
+    suspend fun signInWithGoogle(token: GoogleIdToken) = repository.signInWithGoogle(token)
+    suspend fun deleteAccountWithGoogle(token: GoogleIdToken) = repository.deleteAccountWithGoogle(token)
 }

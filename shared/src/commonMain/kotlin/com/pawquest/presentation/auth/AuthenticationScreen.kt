@@ -61,6 +61,8 @@ fun AuthenticationScreen(
     onClearMessages: () -> Unit,
     onRequestReset: (String) -> Unit = {},
     onCompleteReset: (String, String, String, String) -> Unit = { _, _, _, _ -> },
+    /** Null when this build has no Google client ID: the button is hidden. */
+    onGoogleSignIn: (() -> Unit)? = null,
 ) {
     var mode by rememberSaveable { mutableStateOf(AuthMode.SIGN_IN) }
     val registering = mode == AuthMode.REGISTER
@@ -188,6 +190,11 @@ fun AuthenticationScreen(
                                 modifier = Modifier.fillMaxWidth(), loading = action.busy,
                                 labelColor = colors.textPrimary,
                             )
+                            if (onGoogleSignIn != null && !resetting) {
+                                com.pawquest.presentation.components.OrDivider()
+                                com.pawquest.presentation.components.GoogleSignInButton(
+                                    onClick = { keyboard?.hide(); onGoogleSignIn() }, enabled = !action.busy)
+                            }
                             if (mode == AuthMode.SIGN_IN) {
                                 TextButton(onClick = { mode = AuthMode.RESET; onClearMessages() }, enabled = !action.busy, modifier = Modifier.fillMaxWidth()) {
                                     Text(tr("Forgot password?"), color = colors.textPrimary)

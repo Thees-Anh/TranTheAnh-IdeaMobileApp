@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pawquest.domain.model.AuthenticationException
 import com.pawquest.domain.model.AuthenticationState
+import com.pawquest.domain.model.GoogleCredentialSource
 import com.pawquest.domain.model.LogoutOutcome
 import com.pawquest.domain.model.RegistrationOutcome
 import com.pawquest.domain.usecase.ManageAuthentication
@@ -64,6 +65,18 @@ class AuthenticationViewModel(private val authentication: ManageAuthentication) 
         if (mutableAction.value.busy) return
         if (password.isEmpty()) { mutableAction.value = AuthActionState(error = "Enter your password."); return }
         runAction { authentication.deleteAccount(password); "Your account was deleted." }
+    }
+
+    /** Opens the Google account picker; dismissing it is not an error. */
+    fun signInWithGoogle(source: GoogleCredentialSource) = runAction {
+        source.request()?.let { authentication.signInWithGoogle(it) }
+        null
+    }
+
+    fun deleteAccountWithGoogle(source: GoogleCredentialSource) = runAction {
+        val token = source.request() ?: return@runAction null
+        authentication.deleteAccountWithGoogle(token)
+        "Your account was deleted."
     }
 
     fun retry() = runAction { authentication.retry(); null }

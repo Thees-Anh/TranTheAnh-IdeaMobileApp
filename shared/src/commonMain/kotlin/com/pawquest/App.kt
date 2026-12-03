@@ -56,6 +56,8 @@ fun App(
     versionCode: Int = 0,
     versionName: String = "",
     storeUrl: String = "",
+    /** Google account picker of the host; null when Google sign-in isn't configured in this build. */
+    googleSignIn: com.pawquest.domain.model.GoogleCredentialSource? = null,
 ) {
     val resolvedContainer = container ?: remember { createAppContainer() }
     DisposableEffect(resolvedContainer) {
@@ -83,7 +85,8 @@ fun App(
         } else if (signedIn == null) {
             AuthenticationScreen(session, action, authentication::submit, authentication::retry,
                 authentication::logout, authentication::clearMessages,
-                authentication::requestPasswordReset, authentication::completePasswordReset)
+                authentication::requestPasswordReset, authentication::completePasswordReset,
+                onGoogleSignIn = googleSignIn?.let { source -> { authentication.signInWithGoogle(source) } })
         } else {
             key(signedIn.account.userId) {
                 // Destroy every protected ViewModel and navigation state on logout/account switch.
@@ -92,7 +95,8 @@ fun App(
                 } }
                 DisposableEffect(owner) { onDispose { owner.viewModelStore.clear() } }
                 CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
-                    ProtectedApp(resolvedContainer, signedIn.account, action, authentication::logout, authentication::deleteAccount, petScene,focusCompanion,requestedRoute,onRouteConsumed,casePreview,caseAnimation,wheelPreview)
+                    ProtectedApp(resolvedContainer, signedIn.account, action, authentication::logout, authentication::deleteAccount,
+                        googleSignIn?.let { source -> { authentication.deleteAccountWithGoogle(source) } }, petScene,focusCompanion,requestedRoute,onRouteConsumed,casePreview,caseAnimation,wheelPreview)
                 }
             }
         }
@@ -107,6 +111,7 @@ private fun ProtectedApp(
     action: AuthActionState,
     onLogout: () -> Unit,
     onDeleteAccount: (String) -> Unit,
+    onDeleteWithGoogle: (() -> Unit)?,
     petScene: (@Composable (Modifier) -> Unit)?,
     focusCompanion: (@Composable (Modifier) -> Unit)?,
     requestedRoute: String?,
@@ -390,6 +395,7 @@ private fun ProtectedApp(
             logoutBusy = action.busy,
             logoutError = action.error,
             onDeleteAccount = onDeleteAccount,
+            onDeleteWithGoogle = onDeleteWithGoogle,
         )
     }
     if (progressOpen) com.pawquest.presentation.components.PawQuestSheet(onDismiss = { progressOpen = false }) {

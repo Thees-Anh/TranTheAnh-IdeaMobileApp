@@ -893,6 +893,12 @@ Delete account|Xóa tài khoản
 Delete your account?|Xóa tài khoản của bạn?
 This permanently deletes your sign-in and erases your quests. Your pets, Coins, items and progress will be lost. This cannot be undone.|Thao tác này xóa vĩnh viễn thông tin đăng nhập và nội dung nhiệm vụ của bạn. Thú cưng, Xu, vật phẩm và tiến trình sẽ mất. Không thể hoàn tác.
 Enter your password to confirm|Nhập mật khẩu để xác nhận
+Continue with Google|Tiếp tục với Google
+Confirm with Google|Xác nhận bằng Google
+or|hoặc
+Google sign-in didn't work. Please try again or use your email.|Đăng nhập Google chưa thành công. Vui lòng thử lại hoặc dùng email.
+Add a Google account to this device, then try again.|Hãy thêm tài khoản Google vào thiết bị này rồi thử lại.
+Choose the Google account you use for PawQuest.|Hãy chọn tài khoản Google bạn dùng cho PawQuest.
 Delete permanently|Xóa vĩnh viễn
 Appearance|Giao diện
 Match system|Theo hệ thống

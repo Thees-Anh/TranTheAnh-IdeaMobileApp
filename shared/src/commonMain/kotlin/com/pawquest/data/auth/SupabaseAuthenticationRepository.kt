@@ -3,6 +3,8 @@ package com.pawquest.data.auth
 import com.pawquest.domain.model.AuthFailure
 import com.pawquest.domain.model.AuthenticationException
 import com.pawquest.domain.model.AuthenticationState
+import com.pawquest.domain.model.GoogleIdToken
+import com.pawquest.domain.model.SignInMethod
 import com.pawquest.domain.model.LogoutOutcome
 import com.pawquest.domain.model.RegistrationOutcome
 import com.pawquest.domain.model.UserAccount
@@ -11,7 +13,10 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.OtpType
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.exception.AuthRestException
+import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.providers.builtin.Email
+import io.github.jan.supabase.auth.providers.builtin.IDToken
+import io.github.jan.supabase.auth.user.UserInfo
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.auth.status.RefreshFailureCause
 import io.github.jan.supabase.exceptions.RestException
@@ -29,6 +34,13 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
 import com.pawquest.data.offline.MemoryOfflineCache
 import com.pawquest.domain.model.ConnectionStatus
 import com.pawquest.data.offline.OfflineCache
@@ -41,8 +53,9 @@ import com.pawquest.data.offline.savedAt
 @Serializable private data class WalletRecord(val coins: Long)
 @Serializable private data class AccountBundle(val profile: ProfileRecord, val pet: PetRecord, val wallet: WalletRecord)
 @Serializable private data class CachedAccount(val userId: String, val email: String?, val displayName: String,
-    val petId: String, val petName: String, val coins: Long, val petXp: Long) {
-    fun domain() = UserAccount(userId, email, displayName, petId, petName, coins, petXp)
+    val petId: String, val petName: String, val coins: Long, val petXp: Long,
+    val methods: Set<SignInMethod> = setOf(SignInMethod.PASSWORD)) {
+    fun domain() = UserAccount(userId, email, displayName, petId, petName, coins, petXp, methods)
 }
 
 class SupabaseAuthenticationRepository(
@@ -136,11 +149,13 @@ class SupabaseAuthenticationRepository(
                 val account = UserAccount(
                     userId = bundle.profile.id, email = user.email, displayName = bundle.profile.displayName,
                     petId = bundle.pet.id, petName = bundle.pet.name, coins = bundle.wallet.coins, petXp = bundle.pet.xp,
+                    signInMethods = signInMethods(user),
                 )
                 // Another account's cached data must never be shown to this one.
                 if (cachedAccount()?.userId != account.userId) offline.clear()
                 offline.save(OfflineKeys.ACCOUNT, cacheJson.encodeToString(CachedAccount.serializer(), CachedAccount(
-                    account.userId, account.email, account.displayName, account.petId, account.petName, account.coins, account.petXp)))
+                    account.userId, account.email, account.displayName, account.petId, account.petName, account.coins, account.petXp,
+                    account.signInMethods)))
                 ConnectionStatus.online()
                 mutableState.value = AuthenticationState.SignedIn(account)
             }
@@ -160,6 +175,21 @@ class SupabaseAuthenticationRepository(
         translateErrors {
             client.auth.awaitInitialization()
             client.auth.signInWith(Email) { this.email = email; this.password = password }
+        }
+    }
+
+    override suspend fun signInWithGoogle(token: GoogleIdToken) = operations.withLock {
+        translateErrors {
+            client.auth.awaitInitialization()
+            signInWithIdToken(token)
+        }
+    }
+
+    private suspend fun signInWithIdToken(token: GoogleIdToken) {
+        client.auth.signInWith(IDToken) {
+            idToken = token.idToken
+            provider = Google
+            nonce = token.rawNonce
         }
     }
 
@@ -226,6 +256,23 @@ class SupabaseAuthenticationRepository(
             ?: throw AuthenticationException(AuthFailure.DELETION)
         // Re-authenticate so an unlocked phone alone cannot erase the account.
         translateErrors { client.auth.signInWith(Email) { this.email = email; this.password = password } }
+        deleteSignedInAccount()
+    }
+
+    override suspend fun deleteAccountWithGoogle(token: GoogleIdToken) = operations.withLock {
+        val account = (mutableState.value as? AuthenticationState.SignedIn)?.account
+            ?: throw AuthenticationException(AuthFailure.DELETION)
+        // Never sign in a different Google account here: that would switch sessions and delete the wrong identity.
+        val tokenEmail = googleTokenEmail(token.idToken)
+        if (account.email == null || tokenEmail == null || !tokenEmail.equals(account.email, ignoreCase = true)) {
+            throw AuthenticationException(AuthFailure.GOOGLE_WRONG_ACCOUNT)
+        }
+        translateErrors { signInWithIdToken(token) }
+        if (client.auth.currentUserOrNull()?.id != account.userId) throw AuthenticationException(AuthFailure.GOOGLE_WRONG_ACCOUNT)
+        deleteSignedInAccount()
+    }
+
+    private suspend fun deleteSignedInAccount() {
         try {
             client.postgrest.rpc("delete_my_account")
         } catch (cancelled: CancellationException) {
@@ -272,6 +319,8 @@ class SupabaseAuthenticationRepository(
             "invalid_credentials" -> AuthFailure.INVALID_CREDENTIALS
             "email_not_confirmed" -> AuthFailure.EMAIL_NOT_CONFIRMED
             "otp_expired" -> AuthFailure.INVALID_CODE
+            // Google provider disabled or ID token rejected (audience/nonce/expiry).
+            "provider_disabled", "bad_jwt", "validation_failed" -> AuthFailure.GOOGLE
             "same_password" -> AuthFailure.SAME_PASSWORD
             "weak_password" -> AuthFailure.WEAK_PASSWORD
             "over_request_rate_limit", "over_email_send_rate_limit", "over_sms_send_rate_limit" -> AuthFailure.RATE_LIMITED
@@ -288,3 +337,26 @@ class SupabaseAuthenticationRepository(
 }
 
 private const val OFFLINE_START_AFTER_MILLIS = 5_000L
+
+/** Supabase lists linked providers in app_metadata; identities are the fallback. Unknown → password. */
+internal fun signInMethods(user: UserInfo?): Set<SignInMethod> {
+    val fromMetadata = (user?.appMetadata?.get("providers") as? JsonArray)
+        ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
+    val providers = fromMetadata.ifEmpty { user?.identities?.map { it.provider }.orEmpty() }
+    return providerMethods(providers)
+}
+
+internal fun providerMethods(providers: List<String>): Set<SignInMethod> {
+    val methods = providers.mapNotNullTo(mutableSetOf()) {
+        when (it) { "email" -> SignInMethod.PASSWORD; "google" -> SignInMethod.GOOGLE; else -> null }
+    }
+    return methods.ifEmpty { setOf(SignInMethod.PASSWORD) }
+}
+
+/** The (unverified) email claim of a Google ID token; Supabase verifies the signature when signing in. */
+@OptIn(ExperimentalEncodingApi::class)
+internal fun googleTokenEmail(idToken: String): String? = runCatching {
+    val payload = idToken.split('.').getOrNull(1) ?: return null
+    val bytes = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT_OPTIONAL).decode(payload)
+    Json.parseToJsonElement(bytes.decodeToString()).jsonObject["email"]?.jsonPrimitive?.contentOrNull
+}.getOrNull()

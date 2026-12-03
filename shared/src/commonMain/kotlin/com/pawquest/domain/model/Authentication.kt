@@ -8,7 +8,21 @@ data class UserAccount(
     val petName: String,
     val coins: Long,
     val petXp: Long,
+    /** How this identity can prove itself again (account deletion re-authentication). */
+    val signInMethods: Set<SignInMethod> = setOf(SignInMethod.PASSWORD),
 )
+
+enum class SignInMethod { PASSWORD, GOOGLE }
+
+/** A Google ID token obtained on the device; [rawNonce] is the unhashed nonce the token was issued for. */
+class GoogleIdToken(val idToken: String, val rawNonce: String) {
+    override fun toString() = "GoogleIdToken(redacted)"
+}
+
+/** Platform account picker for Google. Returns null when the person dismisses it. */
+interface GoogleCredentialSource {
+    suspend fun request(): GoogleIdToken?
+}
 
 sealed interface AuthenticationState {
     data object Restoring : AuthenticationState
@@ -29,6 +43,9 @@ enum class AuthFailure(val userMessage: String) {
     INVALID_CODE("The code is incorrect or has expired. Request a new code."),
     SAME_PASSWORD("Choose a password different from your current one."),
     DELETION("We couldn't delete your account. Nothing was removed. Please try again."),
+    GOOGLE("Google sign-in didn't work. Please try again or use your email."),
+    GOOGLE_NO_ACCOUNT("Add a Google account to this device, then try again."),
+    GOOGLE_WRONG_ACCOUNT("Choose the Google account you use for PawQuest."),
 }
 
 class AuthenticationException(val failure: AuthFailure) : Exception(failure.userMessage)

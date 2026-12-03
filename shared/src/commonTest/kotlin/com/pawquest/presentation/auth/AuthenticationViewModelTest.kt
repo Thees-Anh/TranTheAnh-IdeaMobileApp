@@ -27,6 +27,33 @@ class AuthenticationViewModelTest {
         override suspend fun register(email: String, password: String) = RegistrationOutcome.CONFIRM_EMAIL
         override suspend fun logout(): LogoutOutcome { state.value = AuthenticationState.SignedOut; return LogoutOutcome.LOCAL_ONLY }
         override suspend fun retryRestoration() = Unit
+        val googleTokens = mutableListOf<GoogleIdToken>()
+        override suspend fun signInWithGoogle(token: GoogleIdToken) { googleTokens += token }
+    }
+
+    private class Picker(val token: GoogleIdToken?, val failure: AuthFailure? = null) : GoogleCredentialSource {
+        var requests = 0
+        override suspend fun request(): GoogleIdToken? { requests++; failure?.let { throw AuthenticationException(it) }; return token }
+    }
+
+    @Test fun googleSignInPassesTokenAndDismissingThePickerIsSilent() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        try {
+            val repository = Fake()
+            val model = AuthenticationViewModel(ManageAuthentication(repository))
+            model.signInWithGoogle(Picker(null)); advanceUntilIdle()
+            assertTrue(repository.googleTokens.isEmpty())
+            assertNull(model.action.value.error); assertFalse(model.action.value.busy)
+
+            model.signInWithGoogle(Picker(null, AuthFailure.GOOGLE_NO_ACCOUNT)); advanceUntilIdle()
+            assertEquals(AuthFailure.GOOGLE_NO_ACCOUNT.userMessage, model.action.value.error)
+
+            val token = GoogleIdToken("header.payload.sig", "nonce")
+            model.signInWithGoogle(Picker(token)); advanceUntilIdle()
+            assertSame(token, repository.googleTokens.single())
+            assertNull(model.action.value.error)
+            assertFalse(token.toString().contains("payload"))
+        } finally { Dispatchers.resetMain() }
     }
 
     @Test fun validatesRegistrationButAllowsExistingShortPasswordLogin() {
