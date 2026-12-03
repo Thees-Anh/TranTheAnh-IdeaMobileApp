@@ -14,9 +14,22 @@ Mở lại mục Google → phần **Web SDK configuration** → chép **Web cli
 |---|---|
 | Debug (máy này) | `C3:EF:90:E7:E9:DC:F0:B8:62:32:B6:27:CF:D5:BA:4A:C0:75:BC:53` |
 | Upload key | `85:E7:71:8C:92:65:00:72:5F:6C:4C:5F:C1:DC:33:36:08:DA:1B:7B` |
-| **Play App Signing** (bắt buộc cho bản cài từ Play) | Play Console → *Kiểm thử và phát hành → Thiết lập → Tính toàn vẹn của ứng dụng* → SHA‑1 của **khoá ký ứng dụng** |
+| **Play App Signing — khoá đang ký bản trên Play** (bắt buộc) | `26:48:C7:E1:46:2D:08:2C:06:A0:A1:5E:1E:00:BD:97:42:9A:5B:ED` |
+| Play App Signing — khoá còn lại trên trang *Ký ứng dụng* | `B3:63:BF:3D:5A:BF:F9:85:8D:4D:93:88:17:6B:02:E8:68:08:0A:7C` |
 
-Không cần tải lại `google-services.json`.
+Không cần tải lại `google-services.json`. SHA‑1 thuộc về **khoá ký**, không phải thiết bị: thêm đúng khoá của Play là mọi bản cài từ Play đều đăng nhập được.
+
+**Chắc chắn nhất là đọc SHA‑1 từ app đã cài từ Play** (trang *Được bảo vệ bằng Play → Ký ứng dụng* có thể liệt kê nhiều khoá: đang dùng, trước đó, hậu lượng tử). Cắm điện thoại, rồi:
+```powershell
+adb shell pm path com.pawquest
+```
+```powershell
+adb pull <đường dẫn base.apk ở trên> base.apk
+```
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\build-tools\36.0.0\apksigner.bat" verify --print-certs base.apk
+```
+Dòng `Signer #1 certificate SHA-1 digest` là mã cần có trong Firebase.
 
 ## Bước 3 — Supabase: bật Google
 Authentication → **Sign In / Providers** → **Google** → *Enable* → dán **Client IDs** = Web client ID và **Client Secret** = Web client secret → để *Skip nonce checks* **tắt** → **Save**.
@@ -42,7 +55,9 @@ Build `:androidApp:bundleRelease`, upload AAB 10001 lên track Thử nghiệm kh
 | Hiện tượng | Cách sửa |
 |---|---|
 | Không thấy nút Google | Thiếu/sai `PAWQUEST_GOOGLE_WEB_CLIENT_ID` |
-| "Add a Google account to this device" | Máy chưa có tài khoản Google, hoặc thiếu SHA‑1 của bản đang chạy (bản từ Play cần SHA‑1 Play App Signing) |
+| "Add a Google account to this device" | Máy chưa có tài khoản Google |
+| Chọn tài khoản xong không có gì xảy ra (bản 1.0.1); log `UNREGISTERED_ON_API_CONSOLE` | Thiếu SHA‑1 của khoá đang ký bản đang chạy — đọc bằng `apksigner` như trên rồi thêm vào Firebase, chờ 5–10 phút |
+| "Không thể kết nối…" (từ bản 1.0.2) | Máy không có Internet; Play services báo mất mạng như một lần huỷ, app giờ hiện đúng lỗi |
 | "Google sign-in didn't work" sau khi chọn tài khoản | Chưa bật Google trên Supabase hoặc dán sai Client ID/secret |
 
 ## Kỹ thuật (để tham khảo)

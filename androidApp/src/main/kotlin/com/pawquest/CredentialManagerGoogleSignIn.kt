@@ -1,6 +1,8 @@
 package com.pawquest
 
 import android.app.Activity
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.util.Log
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
@@ -30,6 +32,8 @@ class CredentialManagerGoogleSignIn(
     private val webClientId: String,
 ) : GoogleCredentialSource {
     override suspend fun request(): GoogleIdToken? {
+        // Play services reports a missing connection as a cancelled sign-in; say what really happened.
+        if (!online()) throw AuthenticationException(AuthFailure.NETWORK)
         val rawNonce = ByteArray(32).also(SecureRandom()::nextBytes).toHex()
         val hashedNonce = MessageDigest.getInstance("SHA-256").digest(rawNonce.toByteArray()).toHex()
         val option = GetSignInWithGoogleOption.Builder(webClientId).setNonce(hashedNonce).build()
@@ -43,6 +47,7 @@ class CredentialManagerGoogleSignIn(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: GetCredentialCancellationException) {
+            if (!online()) throw AuthenticationException(AuthFailure.NETWORK)
             null
         } catch (_: NoCredentialException) {
             throw AuthenticationException(AuthFailure.GOOGLE_NO_ACCOUNT)
@@ -53,6 +58,12 @@ class CredentialManagerGoogleSignIn(
             Log.w("PawQuestAuth", "Google credential failed: ${(error as? GetCredentialException)?.type ?: error::class.simpleName}")
             throw AuthenticationException(AuthFailure.GOOGLE)
         }
+    }
+
+    private fun online(): Boolean {
+        val connectivity = activity.getSystemService(ConnectivityManager::class.java) ?: return true
+        val capabilities = connectivity.getNetworkCapabilities(connectivity.activeNetwork) ?: return false
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
     companion object {
