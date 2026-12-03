@@ -990,4 +990,17 @@ Quest list|Danh sách nhiệm vụ
 Today's quests|Nhiệm vụ hôm nay
 Keep going, you're doing great!|Tiếp tục nhé, bạn làm tốt lắm!
 ✓ Done|✓ Xong
+Welcome back!|Chào mừng trở lại!
+Sign in to keep your daily habits going|Đăng nhập để tiếp tục thói quen mỗi ngày
+Start your first little quest today|Bắt đầu nhiệm vụ nhỏ đầu tiên ngay hôm nay
+We'll email you a code|Chúng tôi sẽ gửi mã qua email cho bạn
+Enter the code we emailed you|Nhập mã chúng tôi đã gửi qua email
+PawQuest icon|Biểu tượng PawQuest
+Hide password|Ẩn mật khẩu
+Show password|Hiện mật khẩu
+or continue with|hoặc tiếp tục với
+No account yet?|Chưa có tài khoản?
+Already have an account?|Đã có tài khoản?
+Remembered it?|Nhớ ra rồi?
+Sign up|Đăng ký
 """

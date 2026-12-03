@@ -2,5 +2,7 @@
     <application android:networkSecurityConfig="@xml/pawquest_debug_network_security">
         <activity android:name=".branding.BrandingPreviewActivity" android:exported="true"
             android:screenOrientation="portrait" android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <activity android:name=".auth.AuthPreviewActivity" android:exported="true"
+            android:screenOrientation="portrait" android:theme="@android:style/Theme.Material.Light.NoActionBar" />
     </application>
 </manifest>

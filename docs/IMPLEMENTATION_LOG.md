@@ -1581,3 +1581,11 @@ Validation: 228 host tests passed, including the updated palette test and a new 
 
 Note: the pending "hoc bai" reward (65 Coins, 40 Pet XP, reward day 2026-11-12) on the emulator account was claimed by the user during this session (wallet 5135 -> 5200, XP 45 -> 85); automation did not claim rewards or save quests.
 
+## 2026-12-03 - Sign-in screen redesign
+
+Closed-test feedback: the sign-in screen looked plain and needed scrolling. Used ui-ux-pro-max (login form, accessible authentication) and a Claude Design mockup to rework the layout after the user's reference, in the app's cream/peach palette. The language list is now a compact pill top-left (Vietnam/US flag vector, language code, chevron) that drops down both languages with flags, native names and a check; the code and spoken label avoid relying on the flag alone. The old "PawQuest" title and tagline are replaced by the mascot in a rounded tile plus "Welcome back!" and a per-mode subtitle. Fields have leading mail/lock icons, an eye toggle with a spoken label, "Forgot password?" right-aligned under the password, then Sign in, "or continue with" and the existing Google button. The sign-up switch and a compact privacy link sit together at the bottom. The column fills the screen height and still scrolls with the keyboard or large fonts. Sign-in, register, reset and Google logic are unchanged.
+
+Added a debug-only AuthPreviewActivity (no-op callbacks, never contacts the backend) to check the signed-out screen without signing the emulator account out.
+
+Validation: 242 host tests, lintDebug, audit_localization.py and check_project_structure.py passed. On the Medium_Phone emulator (1080x2400) sign-in and register both fit one screen in English and Vietnamese, and the flag menu opens and switches language. 320dp/large-font and dark mode were not re-checked; the reset-code step was not opened.
+
