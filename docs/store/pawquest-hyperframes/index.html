@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PawQuest · Video giới thiệu</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="assets/gsap.min.js"></script>
+</head>
+<body>
+  <main id="pawquest" data-composition-id="pawquest" data-width="1920" data-height="1080" data-duration="15" data-fps="30">
+    <div class="clip stage" id="quests" data-composition-id="quests" data-composition-src="compositions/quests.html" data-start="0" data-duration="3.6" data-track-index="0" data-track-kind="graphics"></div>
+    <div class="clip stage" id="focus" data-composition-id="focus" data-composition-src="compositions/focus.html" data-start="3.6" data-duration="4.0" data-track-index="0" data-track-kind="graphics"></div>
+    <div class="clip stage" id="care" data-composition-id="care" data-composition-src="compositions/care.html" data-start="7.6" data-duration="4.9" data-track-index="0" data-track-kind="graphics"></div>
+    <div class="clip stage" id="brand" data-composition-id="brand" data-composition-src="compositions/brand.html" data-start="12.5" data-duration="2.5" data-track-index="0" data-track-kind="graphics"></div>
+    <audio id="pawquest-theme" class="clip" src="assets/theme.wav" data-start="0" data-duration="15" data-track-index="1" data-track-kind="audio" data-volume="1"></audio>
+  </main>
+  <script>
+    window.__timelines = window.__timelines || {};
+    window.__timelines.pawquest = gsap.timeline({ paused: true });
+  </script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+@font-face {
+  font-family: Quicksand;
+  src: url("assets/fonts/quicksand.ttf") format("truetype");
+  font-weight: 300 700;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fbe4dc; color: #322047; font-family: Quicksand, sans-serif; }
+#pawquest-motion { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+.shot, .front, .mission-world, .study-world, .prize-world, .play-world, .finish-world { position: absolute; inset: 0; }
+.shot { overflow: hidden; }
+.front { z-index: 20; pointer-events: none; }
+#mission { z-index: 1; }
+#study { z-index: 2; }
+#prize { z-index: 3; }
+#play { z-index: 4; }
+#finish { z-index: 5; }
+h1, h2, p { margin: 0; }
+h1, h2 { font-size: 105px; line-height: 1.05; letter-spacing: -.04em; font-weight: 700; }
+.wordmark { display: block; font-size: 44px; font-weight: 700; margin-bottom: 55px; }
+.mission-world { background: radial-gradient(circle at 77% 54%, #ffc17b 0 27%, transparent 27.2%), linear-gradient(120deg, #fff2df, #ffc2bc); }
+.mission-copy { position: absolute; left: 201px; top: 301px; z-index: 2; }
+.quest-stack { position: absolute; left: 933px; top: 292px; width: 784px; height: 510px; }
+.tasks, .selected { position: absolute; width: 100%; border: 9px solid #fffaf3; border-radius: 35px; box-shadow: 0 22px 68px #74405549; }
+.selected { left: 0; top: 66px; z-index: 1; }
+.tap { position: absolute; width: 150px; height: 150px; border: 8px solid #fff8d8; box-shadow: 0 0 23px #f07640; border-radius: 50%; z-index: 3; opacity: 0; }
+.mission-tap { left: 1593px; top: 353px; }
+.portal { position: absolute; left: 1598px; top: 357px; width: 136px; height: 136px; border: 12px solid #fdf2ff; border-radius: 50%; opacity: 0; box-shadow: 0 0 40px #6f43be; }
+.study-world { background: radial-gradient(circle at 77% 46%, #edcbfa, #c0a2eb 66%, #cbb5f5); }
+.reading-art { position: absolute; width: 1200px; height: 916px; right: -41px; top: 83px; overflow: hidden; border-radius: 160px 0 0 160px; border: 12px solid #f8e6ff; box-shadow: 0 26px 100px #5d328e5c; }
+.reading-art > svg { display: block; width: 100%; height: 100%; }
+.study-copy { position: absolute; left: 191px; top: 208px; z-index: 1; }
+.study-copy h2 { font-size: 99px; }
+.timer { position: absolute; left: 212px; top: 490px; width: 342px; height: 342px; border-radius: 50%; background: #fff3ff; box-shadow: 0 23px 65px #5a35865a; }
+.timer > svg { position: absolute; inset: 0; height: 100%; width: 100%; fill: none; }
+.timer circle { fill: none; stroke-width: 11; }
+.timer-base { stroke: #e6cff2; }
+.timer-progress { stroke: #8553b6; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 95; transform: rotate(-90deg); transform-origin: 150px 150px; }
+#countdown { position: absolute; inset: 0; display: grid; place-items: center; font-size: 73px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.timer .timer-check { width: 139px; height: 115px; margin: auto; opacity: 0; }
+.timer-check path, .reward-check path { stroke: #69448b; fill: none; stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }
+.prize-world { background: radial-gradient(circle at 68% 50%, #fff9d9, #ffe29b 50%, #ffc870); }
+.prize-copy { position: absolute; left: 193px; top: 394px; }
+.reward-ticket { position: absolute; width: 670px; height: 414px; left: 1022px; top: 315px; background: #fff7d9; border: 5px solid #fff; border-radius: 70px; box-shadow: 0 30px 70px #8c54234c; }
+.reward-check { position: absolute; left: 265px; top: 61px; width: 130px; height: 108px; }
+.reward-ticket img { position: absolute; top: 210px; left: 43px; width: 574px; border-radius: 28px; }
+.reward-label { position: absolute; left: 179px; top: 239px; width: 301px; text-align: center; font-size: 38px; line-height: 52px; font-weight: 700; color: #092740; background: #35bae8; }
+.reward-tap { left: 1390px; top: 506px; }
+.flight { position: absolute; left: 1340px; top: 472px; width: 225px; height: 225px; perspective: 1000px; }
+.coin-face { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(140deg, #fff9b4, #ffc548 57%, #e47921); border: 12px solid #fff3ab; box-shadow: inset 0 0 0 8px #db8a27, 0 9px 0 #a75224, 0 18px 38px #7c3b6166; }
+.coin-ring { width: 75%; height: 75%; border-radius: 50%; display: grid; place-items: center; border: 5px solid #fff1a5; font: 700 100px/1 Quicksand, sans-serif; color: #a65523; }
+.play-world { background: #f4bddc; }
+.room-camera { position: absolute; inset: 0; }
+.room-camera > svg { display: block; width: 100%; height: 100%; }
+.care-copy { position: absolute; left: 152px; top: 247px; background: #fff2fa; padding: 39px 56px 51px; border-radius: 54px 54px 54px 10px; box-shadow: 0 16px 65px #85498f3b; }
+.care-copy h2 { font-size: 79px; }
+.care-controls { position: absolute; width: 554px; left: 151px; top: 646px; border: 8px solid #fff7f1; border-radius: 23px; box-shadow: 0 16px 39px #5c36574a; }
+.play-ball { position: absolute; left: 1480px; top: 812px; width: 111px; height: 111px; border-radius: 50%; background: repeating-linear-gradient(29deg, #f787a2 0 22px, #ffd383 22px 38px, #b86bea 38px 59px); border: 6px solid #fff5da; box-shadow: inset -8px -10px 19px #853b8b5e, 0 15px 19px #6e47845e; }
+.paw-tap { left: 1191px; top: 759px; border-color: #fff; }
+.paw-mark { position: absolute; left: 1177px; top: 710px; width: 180px; height: 158px; fill: #fff1fb; }
+.finish-world { background: radial-gradient(circle at 72% 55%, #f9d5f1 0 28%, transparent 28.2%), linear-gradient(117deg, #fff2dc, #dec1fa); }
+.finish-copy { position: absolute; left: 225px; top: 341px; }
+.finish-copy h2 { font-size: 156px; }
+.finish-copy p { margin-top: 29px; font-size: 55px; font-weight: 650; line-height: 1.18; }
+.finish-art { position: absolute; left: 1000px; top: 180px; width: 750px; height: 694px; }
+.finish-paw { position: absolute; left: 113px; top: 372px; width: 73px; height: 64px; fill: #a66bc4; opacity: 0; }
+.finish-art > svg { display: block; width: 100%; height: 100%; }
+
+svg .hidden, svg .face-expr, svg .prop-group, svg .fx-overlay, svg .prop-item, svg .face-variant, svg .fx-group { display: none; }
+svg.state-reading .face-reading, svg.state-reading .prop-book, svg.state-reading .fx-reading, svg.state-idle .face-normal { display: block; }

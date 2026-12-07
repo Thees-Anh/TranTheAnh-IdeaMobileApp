@@ -43,3 +43,15 @@ supabase/.branches/
 
 # Firebase client config: per-project, provided locally or by CI secret.
 google-services.json
+
+# Store marketing media: keep sources and images, not rendered or large binaries
+# (videos are exported from the HyperFrames projects; audio may carry third-party rights).
+docs/store/**/*.mp4
+docs/store/**/*.wav
+# ...except the synthesized theme each video project is built from.
+!docs/store/pawquest-*/assets/theme.wav
+docs/store/**/.hyperframes/
+docs/store/**/.thumbnails/
+docs/store/**/.waveform-cache/
+# Personal reports (Word documents) stay local.
+docs/reports/

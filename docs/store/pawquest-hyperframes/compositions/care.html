@@ -1,0 +1,28 @@
+<template>
+  <style>#root { position: absolute; inset: 0; }</style>
+  <section id="care" class="scene care" data-composition-id="care" data-width="1920" data-height="1080" data-duration="4.9">
+    <div class="wordmark">PawQuest</div>
+    <header class="copy">
+      <h1 id="care-title">Nuôi bé,<br>trang trí phòng</h1>
+      <p id="care-detail">Cho ăn, chơi đùa<br>và chăm sóc mỗi ngày.</p>
+    </header>
+    <div class="art" data-layout-allow-overlap>
+      <div class="halo"></div>
+       <img class="pet room-pet" src="assets/puppy.png" alt="Thú cưng Puppy" data-layout-allow-overlap>
+       <figure class="ui room-ui" data-layout-allow-overlap><img src="assets/room.png" alt="Mochi trong phòng thú cưng PawQuest"></figure>
+      <i class="spark spark-one"></i><i class="spark spark-two"></i>
+    </div>
+  </section>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#care .copy", { y: 22 }, { y: 0, duration: .58, ease: "power2.out" }, 0);
+      tl.fromTo("#care .room-ui", { x: 60, scale: .94 }, { x: 0, scale: 1, duration: .76, ease: "power3.out" }, 0);
+    tl.fromTo("#care .room-pet", { y: 42, rotation: 7 }, { y: 0, rotation: -3, duration: .9, ease: "back.out(1.45)" }, .22);
+    tl.to("#care .room-pet", { y: -21, rotation: 3, duration: 1.5, ease: "sine.inOut" }, 1.2);
+    tl.to("#care .room-pet", { y: 6, rotation: 0, duration: 1.8, ease: "sine.inOut" }, 2.7);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["care"] = tl;
+    })();
+  </script>
+</template>

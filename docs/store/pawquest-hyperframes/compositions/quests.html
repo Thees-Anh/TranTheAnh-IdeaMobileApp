@@ -1,0 +1,27 @@
+<template>
+  <style>#root { position: absolute; inset: 0; }</style>
+  <section id="quests" class="scene quests" data-composition-id="quests" data-width="1920" data-height="1080" data-duration="3.6">
+    <div class="wordmark">PawQuest</div>
+    <header class="copy">
+      <h1 id="quests-title">Việc nhỏ,<br>thói quen lớn</h1>
+      <p id="quests-detail">Lên lịch cho những việc<br>bạn muốn duy trì.</p>
+    </header>
+    <div class="art" data-layout-allow-overlap>
+      <div class="halo"></div>
+       <img class="pet quest-pet" src="assets/cat_normal.png" alt="Mochi" data-layout-allow-overlap>
+       <figure class="ui quest-ui" data-layout-allow-overlap><img src="assets/quests.png" alt="Danh sách nhiệm vụ PawQuest"></figure>
+      <i class="spark spark-one"></i><i class="spark spark-two"></i>
+    </div>
+  </section>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#quests .copy", { y: 22 }, { y: 0, duration: .58, ease: "power2.out" }, 0);
+      tl.fromTo("#quests .quest-pet", { y: 22, rotation: -5 }, { y: -14, rotation: 2, duration: 1.8, ease: "sine.inOut" }, 0);
+    tl.to("#quests .quest-pet", { y: 7, rotation: 0, duration: 1.7, ease: "sine.inOut" }, 1.8);
+    tl.fromTo("#quests .quest-ui", { y: 65, scale: .93 }, { y: 0, scale: 1, duration: .7, ease: "power3.out" }, 0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["quests"] = tl;
+    })();
+  </script>
+</template>

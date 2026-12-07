@@ -1,5 +1,25 @@
 # Implementation log
 
+## 2026-12-07 - PawQuest motion trailer
+
+- Created an editable HyperFrames project in `docs/store/pawquest-motion` and exported `docs/store/pawquest_google_play_motion_15s_vi.mp4`. The app's Mochi rig is animated across a timer iris, a coin wipe and a paw-shaped transition.
+- Verified the encoded 450-frame, 1920 × 1080, 30 fps H.264/AAC export at 15.000 seconds and visually checked sampled frames across its transitions.
+
+## 2026-12-07 - HyperFrames Google Play preview
+
+- Created an editable HyperFrames project in `docs/store/pawquest-hyperframes` and exported `docs/store/pawquest_google_play_hyperframes_15s_vi.mp4`.
+- Passed HyperFrames checks, reviewed scene and cut frames, decoded the export and verified a 15.000-second H.264/AAC file at 1920 × 1080 and 30 fps.
+
+## 2026-12-07 - Vietnamese Google Play promotional images
+
+- Exported a 1024 × 500 feature graphic and four 1080 × 1920 posters in `docs/store/promo_vi`. The posters pair PawQuest mascot artwork with cropped UI for quests, focus, pet care and discovery.
+- Verified image dimensions and RGB format, and reviewed the full set at reduced size. Publishing is pending.
+
+## 2026-12-07 - Vietnamese Google Play preview video
+
+- Exported `docs/store/pawquest_google_play_preview_vi.mp4` using existing app screenshots and PawQuest mascot artwork. The 16-second silent preview shows daily quests, focus rewards and pet care with Vietnamese on-screen text.
+- Decoded all 480 frames at 1920 × 1080 and visually checked a frame from each scene. Publishing is pending.
+
 ## 2026-12-03 - Tester feedback: locked pets, welcome bonus (migration 038)
 
 - Pet collection (Wardrobe → Pets, Explore → Collection): each card has a status

@@ -1,0 +1,26 @@
+﻿<template>
+  <style>#root { position: absolute; inset: 0; }</style>
+  <section id="focus" class="scene focus" data-composition-id="focus" data-width="1920" data-height="1080" data-duration="4.0">
+    <div class="wordmark">PawQuest</div>
+    <header class="copy">
+      <h1 id="focus-title">Tập trung<br>cùng Mochi</h1>
+      <p id="focus-detail">Hoàn thành phiên để<br>nhận xu và XP thú cưng.</p>
+    </header>
+    <div class="art" data-layout-allow-overlap>
+      <div class="halo"></div>
+       <figure class="ui focus-ui" data-layout-allow-overlap><img src="assets/focus.png" alt="Phiên tập trung cùng Mochi và phần thưởng dự kiến"></figure>
+      <i class="spark spark-one"></i><i class="spark spark-two"></i>
+    </div>
+  </section>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#focus .copy", { y: 22 }, { y: 0, duration: .58, ease: "power2.out" }, 0);
+      tl.fromTo("#focus .focus-ui", { x: 55, scale: .93 }, { x: 0, scale: 1, duration: .68, ease: "power3.out" }, 0);
+    tl.to("#focus .focus-ui", { scale: 1.035, duration: 3.2, ease: "sine.inOut" }, .7);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["focus"] = tl;
+    })();
+  </script>
+</template>
+

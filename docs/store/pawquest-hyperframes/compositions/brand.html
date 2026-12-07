@@ -1,0 +1,30 @@
+﻿<template>
+  <style>#root { position: absolute; inset: 0; }</style>
+  <section id="brand" class="scene brand" data-composition-id="brand" data-width="1920" data-height="1080" data-duration="2.5">
+    
+    <header class="copy">
+      <h1 id="brand-title">PawQuest</h1>
+      <p id="brand-detail">Cùng thú cưng<br>xây thói quen mỗi ngày.</p>
+    </header>
+    <div class="art" data-layout-allow-overlap>
+      <div class="halo"></div>
+       <img class="pet end-cat" src="assets/cat_normal.png" alt="Mochi" data-layout-allow-overlap>
+       <img class="pet end-rabbit" src="assets/rabbit.png" alt="Thỏ" data-layout-allow-overlap>
+       <img class="pet end-puppy" src="assets/puppy.png" alt="Puppy" data-layout-allow-overlap>
+      <i class="spark spark-one"></i><i class="spark spark-two"></i>
+    </div>
+  </section>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#brand .copy", { y: 22 }, { y: 0, duration: .58, ease: "power2.out" }, 0);
+      tl.fromTo("#brand .end-cat", { y: 25, rotation: -8 }, { y: 0, rotation: 0, duration: .8, ease: "back.out(1.4)" }, .04);
+    tl.fromTo("#brand .end-rabbit", { y: 31, rotation: 8 }, { y: 0, rotation: 0, duration: .85, ease: "back.out(1.4)" }, .11);
+    tl.fromTo("#brand .end-puppy", { y: 43, scale: .92 }, { y: 0, scale: 1, duration: .84, ease: "back.out(1.45)" }, .17);
+    tl.to("#brand .end-puppy", { y: -12, duration: 1.35, ease: "sine.inOut" }, 1.04);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["brand"] = tl;
+    })();
+  </script>
+</template>
+

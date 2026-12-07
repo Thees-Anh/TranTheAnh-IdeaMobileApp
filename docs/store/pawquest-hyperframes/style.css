@@ -1,0 +1,37 @@
+@font-face {
+  font-family: Quicksand;
+  src: url("assets/fonts/quicksand.ttf") format("truetype");
+  font-weight: 300 700;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #f6e8f5; color: #38234d; font-family: Quicksand, sans-serif; }
+#pawquest { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+.stage, .scene { position: absolute; inset: 0; overflow: hidden; }
+.scene { background: linear-gradient(112deg, var(--light), var(--dark)); }
+.quests { --light: #fff0dc; --dark: #f5bcac; --halo: #ffe8d2; --accent: #ac5f61; }
+.focus { --light: #f7ecff; --dark: #c9b2ef; --halo: #ecdbff; --accent: #8560a9; }
+.care { --light: #ffefe7; --dark: #edacc9; --halo: #ffdeec; --accent: #a7537e; }
+.brand { --light: #fff3e4; --dark: #dec4f7; --halo: #f3e3ff; --accent: #9366b5; }
+.wordmark { position: absolute; top: 112px; left: 193px; font-size: 47px; font-weight: 700; }
+.copy { position: absolute; left: 192px; top: 324px; z-index: 2; }
+.copy h1 { margin: 0; font-size: 106px; font-weight: 700; line-height: 1.06; letter-spacing: -4px; }
+.copy p { margin: 33px 0 0; font-size: 48px; font-weight: 650; line-height: 1.22; color: #4c365a; }
+.brand .copy { top: 337px; }
+.brand h1 { font-size: 151px; letter-spacing: -7px; }
+.brand p { font-size: 55px; }
+.art { position: absolute; inset: 0; }
+.halo { position: absolute; left: 1000px; top: 132px; width: 780px; height: 780px; border-radius: 50%; background: var(--halo); box-shadow: 0 0 0 29px #ffffff33, 0 0 0 31px #fff9; }
+.spark { position: absolute; width: 48px; height: 48px; background: var(--accent); clip-path: polygon(50% 0, 59% 40%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 40%); }
+.spark-one { top: 192px; left: 1672px; }
+.spark-two { top: 738px; left: 978px; width: 31px; height: 31px; }
+.pet { position: absolute; object-fit: contain; }
+.quest-pet { width: 488px; height: 488px; left: 1147px; top: 102px; }
+.room-pet { width: 435px; height: 435px; left: 1224px; top: 101px; }
+.end-cat { width: 390px; height: 390px; left: 973px; top: 339px; }
+.end-rabbit { width: 332px; height: 332px; left: 1430px; top: 249px; }
+.end-puppy { width: 535px; height: 535px; left: 1135px; top: 333px; }
+.ui { position: absolute; margin: 0; border: 11px solid #fffbf7; border-radius: 44px; background: #fffbf7; box-shadow: 0 27px 58px #46225448; overflow: hidden; }
+.ui img { display: block; width: 100%; height: auto; }
+.quest-ui { width: 644px; left: 1068px; top: 528px; }
+.focus-ui { width: 540px; left: 1121px; top: 160px; }
+.room-ui { width: 715px; left: 1022px; top: 503px; }
