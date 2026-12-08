@@ -1,5 +1,6 @@
 package com.pawquest.presentation.progress
 
+import com.pawquest.domain.usecase.*
 import com.pawquest.domain.model.*
 import com.pawquest.domain.repository.ProgressRepository
 import com.pawquest.presentation.progress.ProgressViewModel
@@ -46,7 +47,7 @@ class ProgressionTest {
     @Test fun offlineCalendarKeepsPreviouslyVerifiedProgressAndCanRetry()=runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         try {
-            val repo=Repository();val vm=ProgressViewModel(repo);runCurrent()
+            val repo=Repository();val vm=ProgressViewModel(ManageProgress(repo));runCurrent()
             repo.fail=true;vm.refresh();runCurrent()
             assertEquals(7,vm.state.value.snapshot!!.currentStreak)
             assertNotNull(vm.state.value.error)
@@ -58,7 +59,7 @@ class ProgressionTest {
     @Test fun failedAcknowledgementRetainsGiftAndSuccessfulAckCannotResurrectFromStaleSnapshot()=runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         try {
-            val repo=Repository();val vm=ProgressViewModel(repo);runCurrent()
+            val repo=Repository();val vm=ProgressViewModel(ManageProgress(repo));runCurrent()
             repo.ackFail=true;vm.acknowledge("event");runCurrent()
             assertEquals(event,vm.state.value.event);assertNotNull(vm.state.value.error)
             repo.ackFail=false;vm.acknowledge("event");runCurrent();vm.refresh();runCurrent()
@@ -69,9 +70,9 @@ class ProgressionTest {
     @Test fun laterDefersPresentationOnlyAndRestartRestoresUnacknowledgedGift()=runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         try {
-            val repo=Repository();val vm=ProgressViewModel(repo);runCurrent()
+            val repo=Repository();val vm=ProgressViewModel(ManageProgress(repo));runCurrent()
             vm.later("event");vm.refresh();runCurrent();assertNull(vm.state.value.event)
-            val reopened=ProgressViewModel(repo);runCurrent();assertEquals(event,reopened.state.value.event)
+            val reopened=ProgressViewModel(ManageProgress(repo));runCurrent();assertEquals(event,reopened.state.value.event)
         } finally {Dispatchers.resetMain()}
     }
     @Test fun slowerCancelledMonthRequestCannotOverwriteNewerSelection()=runTest {
@@ -86,7 +87,7 @@ class ProgressionTest {
                 }
                 override suspend fun acknowledge(eventId: String) {}
             }
-            val vm=ProgressViewModel(repo);runCurrent()
+            val vm=ProgressViewModel(ManageProgress(repo));runCurrent()
             vm.refresh(LocalDate(2026,12,1));runCurrent();advanceUntilIdle()
             assertEquals(LocalDate(2026,12,1),vm.state.value.snapshot!!.month)
         } finally {Dispatchers.resetMain()}

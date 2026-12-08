@@ -1,5 +1,6 @@
 package com.pawquest
 
+import com.pawquest.domain.usecase.*
 import android.content.Intent
 import android.graphics.Rect
 import android.os.Bundle
@@ -12,7 +13,6 @@ import androidx.lifecycle.ViewModelStore
 import androidx.test.platform.app.InstrumentationRegistry
 import com.pawquest.domain.model.*
 import com.pawquest.domain.repository.*
-import com.pawquest.domain.usecase.PurchaseItem
 import com.pawquest.localization.AppLanguage
 import com.pawquest.localization.AppLocale
 import com.pawquest.presentation.gacha.*
@@ -92,27 +92,27 @@ class MysteryShopFixtureActivity : ComponentActivity() {
         val inventoryRepo=object: InventoryRepository {
             override suspend fun getInventory()=if(redemptionRequests==0) emptyList() else listOf(InventoryItem("row",owner,catalog.last(),1,stamp))
         }
-        val model=ItemCaseViewModel(cases,shardRepo,
+        val model=ItemCaseViewModel(ManageItemCase(cases,shardRepo,
             object : PetRepository {
                 override suspend fun restore()=PetSnapshot(Pet("pet",owner,"Mochi",PetStats(),PetProgress(0),stamp),if(openingRequests.isEmpty())1000 else 900,stamp)
                 override suspend fun care(action: PetCareAction,requestId: String)=restore()
-            },inventoryRepo,auth,journal)
+            },inventoryRepo,journal),CurrentUser(auth))
         val exchangeStore=object: PendingItemExchangeStore {
             var pending: PendingItemExchange?=null
             override suspend fun load(userId: String)=pending
             override suspend fun save(request: PendingItemExchange): PendingItemExchange {pending=request;return request}
             override suspend fun clear(request: PendingItemExchange) {if(pending==request)pending=null}
         }
-        exchangeModel=ItemExchangeViewModel(shardRepo,inventoryRepo,auth,exchangeStore)
+        exchangeModel=ItemExchangeViewModel(ManageItemExchange(shardRepo,inventoryRepo,exchangeStore),CurrentUser(auth))
         viewModelStore.put("exchange",exchangeModel)
-        val shop=ShopViewModel(itemRepo,PurchaseItem(itemRepo))
+        val shop=ShopViewModel(ManageShop(itemRepo))
         if(intent.getBooleanExtra("test_wheel_fallback",false)) luckyFixture.owned.addAll(redeemablePetCodes)
-        wheelModel=LuckyWheelViewModel(luckyFixture.backend,luckyFixture.backend,auth,luckyFixture.journal,inventoryRepo,
+        wheelModel=LuckyWheelViewModel(ManageLuckyWheel(luckyFixture.backend,luckyFixture.backend,luckyFixture.journal,inventoryRepo,
             object : PetRepository {
                 override suspend fun restore(): PetSnapshot=error("Unused")
                 override suspend fun care(action: PetCareAction,requestId: String): PetSnapshot=error("Unused")
                 override suspend fun collection()=PetCollection("mochi_cat",1,emptyList())
-            })
+            }),CurrentUser(auth))
         viewModelStore.put("wheel",wheelModel)
         itemCaseModel=model
         if(intent.getBooleanExtra("test_exchange",false)) shop.selectSection(ShopSection.SHARD_EXCHANGE)

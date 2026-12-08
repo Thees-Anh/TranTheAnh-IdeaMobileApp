@@ -1,11 +1,11 @@
 package com.pawquest.presentation.shop
 
+import com.pawquest.domain.usecase.*
 import com.pawquest.domain.model.*
 import com.pawquest.domain.repository.InMemoryPendingPurchaseStore
 import com.pawquest.domain.repository.ItemRepository
-import com.pawquest.domain.repository.PendingPurchase
+import com.pawquest.domain.model.PendingPurchase
 import com.pawquest.domain.repository.PendingPurchaseStore
-import com.pawquest.domain.usecase.PurchaseItem
 import com.pawquest.presentation.shop.ShopViewModel
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,7 +36,7 @@ class ShopPendingPurchaseTest {
         try {
             val store=InMemoryPendingPurchaseStore()
             val first=Repo(food,failures=1)
-            val vm=ShopViewModel(first,PurchaseItem(first),store,MutableStateFlow(owner));runCurrent()
+            val vm=ShopViewModel(ManageShop(first,store),MutableStateFlow(owner));runCurrent()
             vm.purchase(itemId,2);runCurrent()
             val sent=first.requests.single()
             assertEquals(PendingPurchase.of(owner,sent),store.load(owner),"journaled before the lost response")
@@ -44,7 +44,7 @@ class ShopPendingPurchaseTest {
 
             // "Process death": a new ViewModel with the same durable store resumes on its own.
             val second=Repo(food,failures=0)
-            val restored=ShopViewModel(second,PurchaseItem(second),store,MutableStateFlow(owner));runCurrent()
+            val restored=ShopViewModel(ManageShop(second,store),MutableStateFlow(owner));runCurrent()
             assertEquals(listOf(sent),second.requests,"same request ID, no new purchase")
             assertEquals(PurchaseStatus.PURCHASED,restored.state.value.result?.status)
             assertNull(store.load(owner),"cleared after the server answered")
@@ -61,7 +61,7 @@ class ShopPendingPurchaseTest {
                 override suspend fun clear(purchase: PendingPurchase)=Unit
             }
             val repo=Repo(food,failures=0)
-            val vm=ShopViewModel(repo,PurchaseItem(repo),broken,MutableStateFlow(owner));runCurrent()
+            val vm=ShopViewModel(ManageShop(repo,broken),MutableStateFlow(owner));runCurrent()
             vm.purchase(itemId,1);runCurrent()
             assertTrue(repo.requests.isEmpty())
             assertNotNull(vm.state.value.purchaseError)
@@ -76,7 +76,7 @@ class ShopPendingPurchaseTest {
             store.save(PendingPurchase(owner,itemId,1,"b1000000-0000-0000-0000-000000000001"))
             val repo=Repo(food,failures=0)
             val owners=MutableStateFlow<String?>("a2000000-0000-0000-0000-000000000002")
-            val vm=ShopViewModel(repo,PurchaseItem(repo),store,owners);runCurrent()
+            val vm=ShopViewModel(ManageShop(repo,store),owners);runCurrent()
             assertTrue(repo.requests.isEmpty())
             assertNull(vm.state.value.pending)
             owners.value=null;runCurrent()
@@ -90,7 +90,7 @@ class ShopPendingPurchaseTest {
         try {
             val store=InMemoryPendingPurchaseStore()
             val repo=Repo(food,failures=0)
-            val vm=ShopViewModel(repo,PurchaseItem(repo),store,MutableStateFlow(owner));runCurrent()
+            val vm=ShopViewModel(ManageShop(repo,store),MutableStateFlow(owner));runCurrent()
             vm.purchase(itemId,1);vm.purchase(itemId,1);runCurrent()
             assertEquals(1,repo.requests.size)
             assertNull(store.load(owner))

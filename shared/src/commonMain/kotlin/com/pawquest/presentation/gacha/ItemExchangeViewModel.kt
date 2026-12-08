@@ -3,7 +3,7 @@ package com.pawquest.presentation.gacha
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pawquest.domain.model.*
-import com.pawquest.domain.repository.*
+import com.pawquest.domain.usecase.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlin.uuid.Uuid
@@ -13,21 +13,20 @@ data class ItemExchangeState(val userId: String?=null,val busy: Boolean=false,va
     val inventory: List<InventoryItem> = emptyList(),val ownershipAvailable: Boolean=false,
     val rejection: ItemExchangeRejection?=null,val error: String?=null,val syncError: Boolean=false)
 
-class ItemExchangeViewModel(private val shards: ShardRepository,private val inventory: InventoryRepository,
-    private val auth: AuthenticationRepository,private val journal: PendingItemExchangeStore): ViewModel() {
+class ItemExchangeViewModel(private val exchange: ManageItemExchange,private val user: CurrentUser): ViewModel() {
     private val mutable=MutableStateFlow(ItemExchangeState())
     val state=mutable.asStateFlow()
     private var job: Job?=null
     private var epoch=0
     init {viewModelScope.launch {
-        auth.state.map {(it as? AuthenticationState.SignedIn)?.account?.userId}.distinctUntilChanged().collect {owner ->
+        user.ids.collect {owner ->
             epoch++;job?.cancel();mutable.value=ItemExchangeState(userId=owner)
             if(owner!=null) {
                 val revision=epoch
                 job=viewModelScope.launch {
                     mutable.value=state.value.copy(busy=true)
                     try {
-                        val pending=journal.load(owner);check(pending==null || pending.userId==owner)
+                        val pending=exchange.pending(owner);check(pending==null || pending.userId==owner)
                         if(!valid(owner,revision)) return@launch
                         mutable.value=state.value.copy(pending=pending)
                         if(pending!=null) submit(pending,revision) else synchronize(owner,revision)
@@ -39,7 +38,7 @@ class ItemExchangeViewModel(private val shards: ShardRepository,private val inve
         }
     }}
     private fun valid(owner: String,revision: Int)=epoch==revision && state.value.userId==owner &&
-        (auth.state.value as? AuthenticationState.SignedIn)?.account?.userId==owner
+        user.id()==owner
     fun refresh() {
         if(job?.isActive==true) return
         if(state.value.pending!=null && state.value.receipt==null) {retry();return}
@@ -70,7 +69,7 @@ class ItemExchangeViewModel(private val shards: ShardRepository,private val inve
         job=viewModelScope.launch {
             try {
                 // Persist confirmation BEFORE redeeming; unknown retries keep the same key.
-                val saved=journal.save(request);check(saved.userId==request.userId)
+                val saved=exchange.remember(request);check(saved.userId==request.userId)
                 if(valid(saved.userId,revision)) {mutable.value=state.value.copy(pending=saved);submit(saved,revision)}
             } catch(cancelled: CancellationException) {throw cancelled}
             catch(_: Exception) {if(valid(request.userId,revision)) mutable.value=state.value.copy(error="Exchange recovery failed. Retry safely.")}
@@ -78,7 +77,7 @@ class ItemExchangeViewModel(private val shards: ShardRepository,private val inve
         }
     }
     private suspend fun submit(request: PendingItemExchange,revision: Int) {
-        val response=if(request.confirmed) shards.redeemItem(request) else shards.quoteItem(request)
+        val response=exchange.send(request)
         if(!valid(request.userId,revision)) return
         when(response) {
             is ItemExchangeResponse.Quoted -> {
@@ -95,10 +94,10 @@ class ItemExchangeViewModel(private val shards: ShardRepository,private val inve
     }
     private suspend fun synchronize(owner: String,revision: Int) {
         var failed=false
-        try {val balance=shards.getBalances();if(valid(owner,revision)) mutable.value=state.value.copy(balance=balance.itemShards)}
+        try {val balance=exchange.balances();if(valid(owner,revision)) mutable.value=state.value.copy(balance=balance.itemShards)}
         catch(cancelled: CancellationException) {throw cancelled} catch(_: Exception) {failed=true}
         try {
-            val items=inventory.getInventory();check(items.all {it.userId==owner})
+            val items=exchange.inventory();check(items.all {it.userId==owner})
             if(valid(owner,revision)) mutable.value=state.value.copy(inventory=items,ownershipAvailable=true)
         } catch(cancelled: CancellationException) {throw cancelled} catch(_: Exception) {failed=true}
         if(valid(owner,revision)) mutable.value=state.value.copy(syncError=failed)
@@ -112,7 +111,7 @@ class ItemExchangeViewModel(private val shards: ShardRepository,private val inve
         mutable.value=current.copy(busy=true)
         job=viewModelScope.launch {
             try {
-                journal.clear(pending)
+                exchange.forget(pending)
                 if(valid(pending.userId,revision)) mutable.value=state.value.copy(pending=null,quote=null,receipt=null,error=null,rejection=null)
             } catch(cancelled: CancellationException) {throw cancelled}
             catch(_: Exception) {if(valid(pending.userId,revision)) mutable.value=state.value.copy(error="Exchange recovery failed. Retry safely.")}

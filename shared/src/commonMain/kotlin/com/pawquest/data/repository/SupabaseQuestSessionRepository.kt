@@ -2,7 +2,7 @@ package com.pawquest.data.repository
 
 import com.pawquest.domain.model.validateQuestId
 import com.pawquest.domain.repository.QuestSessionRepository
-import com.pawquest.domain.repository.StartedQuestSession
+import com.pawquest.domain.model.StartedQuestSession
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.exceptions.RestException
@@ -40,7 +40,7 @@ class SupabaseQuestSessionRepository(private val client: SupabaseClient) : Quest
         client.postgrest.rpc("quest_daily_reward_count").decodeAs<Int>()
     }
     override suspend fun completedQuests(dailyIds: Collection<String>, oneTimeIds: Collection<String>,
-        today: kotlinx.datetime.LocalDate): com.pawquest.domain.repository.QuestCompletions = request {
+        today: kotlinx.datetime.LocalDate): com.pawquest.domain.model.QuestCompletions = request {
         val userId = checkNotNull(client.auth.currentUserOrNull()).id
         suspend fun finished(ids: Collection<String>, day: kotlinx.datetime.LocalDate?): List<CompletedRecord> =
             if (ids.isEmpty()) emptyList()
@@ -54,7 +54,7 @@ class SupabaseQuestSessionRepository(private val client: SupabaseClient) : Quest
                 limit(1000)
             }.decodeList<CompletedRecord>()
         val rows = finished(dailyIds, today) + finished(oneTimeIds, null)
-        com.pawquest.domain.repository.QuestCompletions(rows.map { it.questId }.toSet(),
+        com.pawquest.domain.model.QuestCompletions(rows.map { it.questId }.toSet(),
             rows.filter { it.rewardDay == today.toString() }.map { it.questId }.toSet())
     }
 }

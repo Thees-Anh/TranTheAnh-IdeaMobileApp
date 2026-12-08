@@ -31,15 +31,21 @@ import com.pawquest.domain.usecase.ManageAuthentication
 import com.pawquest.presentation.auth.AuthenticationViewModel
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
-import kotlinx.coroutines.flow.map
 
 val dataModule = module {
     single<PlaceholderRepository> { LocalPlaceholderRepository() }
 }
 
 val domainModule = module {
-    factory { com.pawquest.domain.usecase.OpenItemCase(get()) }
-    factory { com.pawquest.domain.usecase.PurchaseItem(get()) }
+    factory { com.pawquest.domain.usecase.CurrentUser(get()) }
+    factory { com.pawquest.domain.usecase.ManageShop(get(), get()) }
+    factory { com.pawquest.domain.usecase.ManageInventory(get(), get(), get()) }
+    factory { com.pawquest.domain.usecase.ManageProgress(get()) }
+    factory { com.pawquest.domain.usecase.TrackQuestCompletions(get()) }
+    factory { com.pawquest.domain.usecase.ManageBistro(get()) }
+    factory { com.pawquest.domain.usecase.ManageItemCase(get(), get(), get(), get(), get()) }
+    factory { com.pawquest.domain.usecase.ManageItemExchange(get(), get(), get()) }
+    factory { com.pawquest.domain.usecase.ManageLuckyWheel(get(), get(), get(), get(), get()) }
     factory { GetPlaceholder(get()) }
     factory { ManageAuthentication(get()) }
     factory { CreateQuest(get()) }
@@ -51,13 +57,12 @@ val domainModule = module {
 }
 
 val presentationModule = module {
-    factory {com.pawquest.presentation.bistro.BistroViewModel(get(),get())}
-    factory {com.pawquest.presentation.gacha.LuckyWheelViewModel(get(),get(),get(),get(),get(),get())}
-    factory {com.pawquest.presentation.gacha.ItemExchangeViewModel(get(),get(),get(),get())}
-    factory { com.pawquest.presentation.gacha.ItemCaseViewModel(get(),get(),get(),get(),get(),get(),openItemCase=get()) }
-    factory { com.pawquest.presentation.shop.ShopViewModel(get(), get(), get(),
-        get<AuthenticationRepository>().state.map { (it as? com.pawquest.domain.model.AuthenticationState.SignedIn)?.account?.userId }) }
-    factory { com.pawquest.presentation.inventory.InventoryViewModel(get(),get(),get()) }
+    factory { com.pawquest.presentation.bistro.BistroViewModel(get(), get()) }
+    factory { com.pawquest.presentation.gacha.LuckyWheelViewModel(get(), get()) }
+    factory { com.pawquest.presentation.gacha.ItemExchangeViewModel(get(), get()) }
+    factory { com.pawquest.presentation.gacha.ItemCaseViewModel(get(), get()) }
+    factory { com.pawquest.presentation.shop.ShopViewModel(get(), get<com.pawquest.domain.usecase.CurrentUser>().ids) }
+    factory { com.pawquest.presentation.inventory.InventoryViewModel(get()) }
     // The lifecycle ViewModelStore owns instances, not the application singleton scope.
     factory { (sectionId: String) -> PlaceholderViewModel(sectionId, get()) }
     factory { AuthenticationViewModel(get()) }

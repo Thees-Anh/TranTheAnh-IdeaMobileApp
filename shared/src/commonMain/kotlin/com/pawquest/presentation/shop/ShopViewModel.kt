@@ -3,11 +3,8 @@ package com.pawquest.presentation.shop
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pawquest.domain.model.*
-import com.pawquest.domain.repository.InMemoryPendingPurchaseStore
-import com.pawquest.domain.repository.ItemRepository
-import com.pawquest.domain.repository.PendingPurchase
-import com.pawquest.domain.repository.PendingPurchaseStore
-import com.pawquest.domain.usecase.PurchaseItem
+import com.pawquest.domain.model.PendingPurchase
+import com.pawquest.domain.usecase.ManageShop
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,18 +40,9 @@ data class ShopState(
  * an owner the request is journaled before sending so it survives process death.
  */
 class ShopViewModel(
-    private val itemRepository: ItemRepository,
-    private val purchaseItem: PurchaseItem,
-    private val pendingPurchases: PendingPurchaseStore = InMemoryPendingPurchaseStore(),
+    private val shop: ManageShop,
     owners: Flow<String?> = flowOf(null),
 ) : ViewModel() {
-    constructor(purchaseItem: PurchaseItem) : this(
-        itemRepository = object : ItemRepository {
-            override suspend fun getItems(): List<CatalogItem> = emptyList()
-            override suspend fun purchase(request: PurchaseRequest): PurchaseResult = purchaseItem(request)
-        },
-        purchaseItem = purchaseItem,
-    )
 
     private val mutable = MutableStateFlow(ShopState())
     val state = mutable.asStateFlow()
@@ -69,7 +57,7 @@ class ShopViewModel(
                 mutable.value = state.value.copy(owner = owner, busy = owner != null, pendingPurchase = null,
                     pendingRequest = null, lastPurchaseResult = null, purchaseError = null)
                 if (owner == null) return@collectLatest
-                val stored = try { pendingPurchases.load(owner) } catch (cancelled: CancellationException) { throw cancelled
+                val stored = try { shop.pendingPurchase(owner) } catch (cancelled: CancellationException) { throw cancelled
                     } catch (_: Exception) { null }
                 if (revision != ownerRevision) return@collectLatest
                 if (stored == null) mutable.value = state.value.copy(busy = false)
@@ -82,7 +70,7 @@ class ShopViewModel(
         mutable.value = state.value.copy(loading = state.value.catalog.isEmpty(), error = null)
         viewModelScope.launch {
             try {
-                val items = itemRepository.getItems().filter { it.active }
+                val items = shop.catalog().filter { it.active }
                 mutable.value = state.value.copy(catalog = items, loading = false, error = null)
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -175,7 +163,7 @@ class ShopViewModel(
         val revision = ownerRevision
         viewModelScope.launch {
             val stored = try {
-                pendingPurchases.save(PendingPurchase.of(owner, request))
+                shop.remember(PendingPurchase.of(owner, request))
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
@@ -192,9 +180,9 @@ class ShopViewModel(
         val revision = ownerRevision
         viewModelScope.launch {
             try {
-                val result = purchaseItem(request)
+                val result = shop.purchase(request)
                 // The server answered, so this request ID has a final outcome.
-                if (owner != null) try { pendingPurchases.clear(PendingPurchase.of(owner, request)) }
+                if (owner != null) try { shop.forget(PendingPurchase.of(owner, request)) }
                     catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) {}
                 if (revision != ownerRevision) return@launch
                 mutable.value = state.value.copy(

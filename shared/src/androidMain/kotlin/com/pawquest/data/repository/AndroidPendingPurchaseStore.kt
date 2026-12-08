@@ -4,7 +4,7 @@ import com.pawquest.data.dto.pendingPurchaseFromJournal
 import com.pawquest.data.dto.toJournal
 import android.content.Context
 import android.util.AtomicFile
-import com.pawquest.domain.repository.PendingPurchase
+import com.pawquest.domain.model.PendingPurchase
 import com.pawquest.domain.repository.PendingPurchaseStore
 import java.io.File
 import java.security.MessageDigest

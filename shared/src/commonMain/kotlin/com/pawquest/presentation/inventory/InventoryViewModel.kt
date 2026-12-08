@@ -4,14 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pawquest.domain.model.InventoryItem
 import com.pawquest.domain.model.ItemCategory
-import com.pawquest.domain.repository.InventoryRepository
-import com.pawquest.domain.repository.EquipmentRepository
+import com.pawquest.domain.usecase.ManageInventory
 import com.pawquest.domain.model.*
-import com.pawquest.domain.usecase.EquipItem
-import com.pawquest.domain.usecase.UnequipItem
-import com.pawquest.domain.repository.RoomRepository
-import com.pawquest.domain.usecase.PlaceFurniture
-import com.pawquest.domain.usecase.StoreFurniture
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,11 +29,7 @@ data class InventoryState(
 data class RoomCommand(val slot: FurnitureSlot,val itemId: String?)
 data class EquipmentCommand(val slot: EquipmentSlot,val itemId: String?)
 
-class InventoryViewModel(
-    private val inventoryRepository: InventoryRepository,
-    private val equipmentRepository: EquipmentRepository,
-    private val roomRepository: RoomRepository,
-) : ViewModel() {
+class InventoryViewModel(private val manageInventory: ManageInventory) : ViewModel() {
     private val mutable = MutableStateFlow(InventoryState())
     val state = mutable.asStateFlow()
     private var revision=0
@@ -54,9 +44,9 @@ class InventoryViewModel(
         mutable.value = state.value.copy(loading = state.value.items.isEmpty(), error = null)
         viewModelScope.launch {
             try {
-                val inventory = inventoryRepository.getInventory()
-                val equipment = equipmentRepository.getEquipment()
-                val room = roomRepository.getRoom()
+                val inventory = manageInventory.items()
+                val equipment = manageInventory.equipment()
+                val room = manageInventory.room()
                 if(expected!=revision) return@launch
                 mutable.value = state.value.copy(
                     items = inventory,
@@ -97,8 +87,7 @@ class InventoryViewModel(
         mutable.value=state.value.copy(equipmentBusy=true,pendingEquipment=command,actionMessage=null,error=null)
         viewModelScope.launch {
             try {
-                val equipment=command.itemId?.let { EquipItem(equipmentRepository)(command.slot,it) }
-                    ?: UnequipItem(equipmentRepository)(command.slot)
+                val equipment=manageInventory.setEquipment(command.slot,command.itemId)
                 mutable.value=state.value.copy(equipment=equipment,equippedItemIds=equipment.map { it.itemId }.toSet(),
                     equipmentBusy=false,pendingEquipment=null,actionMessage="Equipment saved.")
             } catch(cancelled: CancellationException) { throw cancelled }
@@ -125,8 +114,7 @@ class InventoryViewModel(
         mutable.value=state.value.copy(roomBusy=true,pendingRoom=command,error=null,actionMessage=null)
         viewModelScope.launch {
             try {
-                val room=command.itemId?.let { PlaceFurniture(roomRepository)(command.slot,it) }
-                    ?: StoreFurniture(roomRepository)(command.slot)
+                val room=manageInventory.setFurniture(command.slot,command.itemId)
                 mutable.value=state.value.copy(room=room,placedItemIds=room.map { it.itemId }.toSet(),
                     roomBusy=false,pendingRoom=null,actionMessage="Room saved.")
             } catch(cancelled: CancellationException) { throw cancelled }

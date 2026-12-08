@@ -1,5 +1,6 @@
 package com.pawquest.presentation.gacha
 
+import com.pawquest.domain.usecase.*
 import androidx.lifecycle.ViewModelStore
 import com.pawquest.domain.model.*
 import com.pawquest.domain.repository.*
@@ -103,7 +104,7 @@ class ItemCaseViewModelTest {
         val inventory=object : InventoryRepository {
             override suspend fun getInventory(): List<InventoryItem> { inventoryReads++; check(!failReads); return inventoryItems }
         }
-        fun vm()=ItemCaseViewModel(cases,shards,pets,inventory,auth,journal)
+        fun vm()=ItemCaseViewModel(ManageItemCase(cases,shards,pets,inventory,journal),CurrentUser(auth))
     }
     private suspend fun TestScope.withModel(block: suspend TestScope.(Fixture,ItemCaseViewModel)->Unit) {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))

@@ -1,8 +1,8 @@
 package com.pawquest.presentation.shop
 
+import com.pawquest.domain.usecase.*
 import com.pawquest.domain.model.*
 import com.pawquest.domain.repository.ItemRepository
-import com.pawquest.domain.usecase.PurchaseItem
 import com.pawquest.presentation.shop.ShopViewModel
 import kotlinx.coroutines.*
 import kotlinx.coroutines.test.*
@@ -23,7 +23,7 @@ class ShopPurchaseTest {
                     return PurchaseResult(PurchaseStatus.INSUFFICIENT_BALANCE)
                 }
             }
-            val vm=ShopViewModel(repo,PurchaseItem(repo));runCurrent()
+            val vm=ShopViewModel(ManageShop(repo));runCurrent()
             vm.purchase(id,2)
             vm.purchase(id,2)
             runCurrent()

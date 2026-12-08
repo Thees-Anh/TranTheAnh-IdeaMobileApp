@@ -1,5 +1,6 @@
 package com.pawquest.presentation.gacha
 
+import com.pawquest.domain.usecase.*
 import com.pawquest.domain.model.*
 import com.pawquest.domain.repository.*
 import com.pawquest.data.repository.UnconfiguredPetRepository
@@ -67,7 +68,7 @@ class LuckyWheelViewModelTest {
         }
         val inventory=object : InventoryRepository {override suspend fun getInventory(): List<InventoryItem> {reads++;return emptyList()}}
         val pets=object : PetRepository by UnconfiguredPetRepository() {override suspend fun collection(): PetCollection {petReads++;return PetCollection("mochi_cat",1,emptyList())}}
-        fun model()=LuckyWheelViewModel(backend,backend,auth,journal,inventory,pets)
+        fun model()=LuckyWheelViewModel(ManageLuckyWheel(backend,backend,journal,inventory,pets),CurrentUser(auth))
     }
     private fun checkTest(block: suspend TestScope.()->Unit)=runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler));try {block()} finally {Dispatchers.resetMain()}

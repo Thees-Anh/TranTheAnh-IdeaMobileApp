@@ -1,11 +1,7 @@
 package com.pawquest.domain.repository
 
-import kotlin.time.Instant
-
-/** [done]: finished (daily: today, one-time: ever). [doneToday]: finished on today's UTC reward day. */
-data class QuestCompletions(val done: Set<String> = emptySet(), val doneToday: Set<String> = emptySet())
-
-data class StartedQuestSession(val id: String, val questId: String, val endsAt: Instant)
+import com.pawquest.domain.model.QuestCompletions
+import com.pawquest.domain.model.StartedQuestSession
 
 /** Narrow UI bridge to existing server session operations; never calculates grants. */
 interface QuestSessionRepository {

@@ -3,7 +3,7 @@ package com.pawquest.presentation.gacha
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pawquest.domain.model.*
-import com.pawquest.domain.repository.*
+import com.pawquest.domain.usecase.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlin.uuid.Uuid
@@ -29,18 +29,16 @@ data class LuckyWheelState(
 }
 
 /** One durable intent covers Wheel and Pet Exchange. Callbacks only reveal an already committed receipt. */
-class LuckyWheelViewModel(private val wheel: LuckyWheelRepository,private val exchange: PetShardExchangeRepository,
-    private val auth: AuthenticationRepository,private val journal: PendingLuckyOperationStore,
-    private val inventory: InventoryRepository,private val pets: PetRepository): ViewModel() {
+class LuckyWheelViewModel(private val wheel: ManageLuckyWheel,private val user: CurrentUser): ViewModel() {
     private val mutable=MutableStateFlow(LuckyWheelState())
     val state=mutable.asStateFlow()
     private var job: Job?=null
     private var epoch=0
     init {viewModelScope.launch {
-        auth.state.map {(it as? AuthenticationState.SignedIn)?.account?.userId}.distinctUntilChanged().collect {owner ->
+        user.ids.collect {owner ->
             epoch++;job?.cancel();mutable.value=LuckyWheelState(owner=owner)
             if(owner!=null) run(owner) {
-                val pending=journal.load(owner);check(pending==null || pending.userId==owner)
+                val pending=wheel.pending(owner);check(pending==null || pending.userId==owner)
                 if(valid(owner,it)) {
                     mutable.value=state.value.copy(pending=pending)
                     if(pending!=null) submit(pending,it,restoring=true) else synchronize(owner,it)
@@ -49,7 +47,7 @@ class LuckyWheelViewModel(private val wheel: LuckyWheelRepository,private val ex
         }
     }}
     private fun valid(owner: String,revision: Int)=revision==epoch && state.value.owner==owner &&
-        (auth.state.value as? AuthenticationState.SignedIn)?.account?.userId==owner
+        user.id()==owner
     private fun run(owner: String,block: suspend (Int)->Unit) {
         if(job?.isActive==true) return
         val revision=epoch
@@ -73,9 +71,9 @@ class LuckyWheelViewModel(private val wheel: LuckyWheelRepository,private val ex
         suspend fun attempt(block: suspend ()->Unit) {try {block()} catch(c: CancellationException) {throw c} catch(_: Exception) {failed=true}}
         attempt {val data=wheel.configuration(BANNER);if(valid(owner,revision)) mutable.value=state.value.copy(configuration=data)}
         attempt {val data=wheel.balances();if(valid(owner,revision)) mutable.value=state.value.copy(balances=data)}
-        attempt {val data=exchange.catalog();if(valid(owner,revision)) mutable.value=state.value.copy(pets=data)}
-        attempt {val rows=inventory.getInventory();check(rows.all {it.userId==owner})}
-        attempt {pets.collection()}
+        attempt {val data=wheel.petCatalog();if(valid(owner,revision)) mutable.value=state.value.copy(pets=data)}
+        attempt {val rows=wheel.inventory();check(rows.all {it.userId==owner})}
+        attempt {wheel.petCollection()}
         if(valid(owner,revision)) mutable.value=state.value.copy(syncError=failed)
     }
     fun spin(payment: WheelPayment) {
@@ -96,7 +94,7 @@ class LuckyWheelViewModel(private val wheel: LuckyWheelRepository,private val ex
         if(state.value.busy) return
         mutable.value=state.value.copy(pending=request,rejection=null,quote=null,phase=LuckyWheelPhase.Loading)
         run(request.userId) {revision ->
-            val saved=journal.save(request);check(saved.userId==request.userId)
+            val saved=wheel.remember(request);check(saved.userId==request.userId)
             if(valid(request.userId,revision)) {mutable.value=state.value.copy(pending=saved);submit(saved,revision)}
         }
     }
@@ -108,7 +106,7 @@ class LuckyWheelViewModel(private val wheel: LuckyWheelRepository,private val ex
     }
     private suspend fun submit(request: PendingLuckyOperation,revision: Int,restoring: Boolean=false) {
         if(request.kind==LuckyOperationKind.SPIN) {
-            val response=wheel.spin(request.spinRequest(),request.userId)
+            val response=wheel.spin(request)
             if(!valid(request.userId,revision)) return
             when(response) {
                 is LuckyWheelResponse.Spun -> {
@@ -122,7 +120,7 @@ class LuckyWheelViewModel(private val wheel: LuckyWheelRepository,private val ex
                 is LuckyWheelResponse.Rejected -> mutable.value=state.value.copy(phase=LuckyWheelPhase.Error,rejection=response.reason)
             }
         } else {
-            val response=if(request.confirmed) exchange.redeem(request.petRequest(),request.userId) else exchange.quote(request.petRequest(),request.userId)
+            val response=wheel.exchangePet(request)
             if(!valid(request.userId,revision)) return
             when(response) {
                 is PetShardResponse.Quoted -> {
@@ -152,7 +150,7 @@ class LuckyWheelViewModel(private val wheel: LuckyWheelRepository,private val ex
         if(!current.canDismiss) return
         val owner=current.owner ?: return
         run(owner) {revision ->
-            current.pending?.let {journal.clear(it)}
+            current.pending?.let {wheel.forget(it)}
             if(valid(owner,revision)) {
                 mutable.value=state.value.copy(pending=null,result=null,redemption=null,quote=null,rejection=null,error=null,skipRequested=false,phase=LuckyWheelPhase.Idle)
                 onClosed()

@@ -1,5 +1,6 @@
 package com.pawquest.presentation.gacha
 
+import com.pawquest.domain.usecase.*
 import androidx.lifecycle.ViewModelStore
 import com.pawquest.domain.model.*
 import com.pawquest.domain.repository.*
@@ -60,7 +61,7 @@ class ItemExchangeViewModelTest {
                 return if(committed.isEmpty()) emptyList() else listOf(InventoryItem("row",owner,CatalogItem(item,"acc_sprout","Sprout",ItemCategory.ACCESSORY,80,"acc-sprout",1,true),1,stamp))
             }
         }
-        fun model()=ItemExchangeViewModel(repo,inventory,auth,store)
+        fun model()=ItemExchangeViewModel(ManageItemExchange(repo,inventory,store),CurrentUser(auth))
     }
     private suspend fun TestScope.testModel(test: suspend TestScope.(Fixture,ItemExchangeViewModel)->Unit) {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))

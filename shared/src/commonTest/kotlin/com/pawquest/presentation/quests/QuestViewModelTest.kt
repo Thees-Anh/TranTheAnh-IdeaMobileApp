@@ -45,7 +45,7 @@ class QuestViewModelTest {
         }
     }
     private fun model(repo: Repository, sessions: Sessions) = QuestViewModel(
-        GetQuests(repo), CreateQuest(repo), UpdateQuest(repo), DeleteQuest(repo),sessions)
+        GetQuests(repo), CreateQuest(repo), UpdateQuest(repo), DeleteQuest(repo),TrackQuestCompletions(sessions))
 
     @Test fun todayProgressFiltersAndDirectStartFollowCompletions() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))

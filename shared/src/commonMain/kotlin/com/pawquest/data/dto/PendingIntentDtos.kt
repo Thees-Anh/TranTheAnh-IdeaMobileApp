@@ -6,7 +6,7 @@ import com.pawquest.domain.model.PendingItemCase
 import com.pawquest.domain.model.PendingItemExchange
 import com.pawquest.domain.model.PendingLuckyOperation
 import com.pawquest.domain.model.WheelPayment
-import com.pawquest.domain.repository.PendingPurchase
+import com.pawquest.domain.model.PendingPurchase
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 

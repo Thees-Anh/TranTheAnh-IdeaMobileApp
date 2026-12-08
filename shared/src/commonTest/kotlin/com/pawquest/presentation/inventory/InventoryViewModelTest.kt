@@ -1,5 +1,6 @@
 package com.pawquest.presentation.inventory
 
+import com.pawquest.domain.usecase.*
 import com.pawquest.domain.model.*
 import com.pawquest.domain.repository.InventoryRepository
 import com.pawquest.presentation.inventory.InventoryViewModel
@@ -81,7 +82,7 @@ class InventoryViewModelTest {
             val repo = object : InventoryRepository {
                 override suspend fun getInventory(): List<InventoryItem> = sampleInventory
             }
-            val vm = InventoryViewModel(repo,Equipment(),Room())
+            val vm = InventoryViewModel(ManageInventory(repo,Equipment(),Room()))
             runCurrent()
 
             assertEquals(3, vm.state.value.items.size)
@@ -99,7 +100,7 @@ class InventoryViewModelTest {
             val repo = object : InventoryRepository {
                 override suspend fun getInventory(): List<InventoryItem> = sampleInventory
             }
-            val vm = InventoryViewModel(repo,Equipment(),Room())
+            val vm = InventoryViewModel(ManageInventory(repo,Equipment(),Room()))
             runCurrent()
 
             assertNull(vm.state.value.selectedCategory)
@@ -117,7 +118,7 @@ class InventoryViewModelTest {
             val repo = object : InventoryRepository {
                 override suspend fun getInventory(): List<InventoryItem> = sampleInventory
             }
-            val vm = InventoryViewModel(repo,Equipment(),Room())
+            val vm = InventoryViewModel(ManageInventory(repo,Equipment(),Room()))
             runCurrent()
 
             val hat = sampleInventory[1]
@@ -142,7 +143,7 @@ class InventoryViewModelTest {
             val repo = object : InventoryRepository {
                 override suspend fun getInventory(): List<InventoryItem> = sampleInventory
             }
-            val vm = InventoryViewModel(repo,Equipment(),Room())
+            val vm = InventoryViewModel(ManageInventory(repo,Equipment(),Room()))
             runCurrent()
 
             val bed = sampleInventory[2]
@@ -164,7 +165,7 @@ class InventoryViewModelTest {
             val repo = object : InventoryRepository {
                 override suspend fun getInventory(): List<InventoryItem> = error("Network timeout")
             }
-            val vm = InventoryViewModel(repo,Equipment(),Room())
+            val vm = InventoryViewModel(ManageInventory(repo,Equipment(),Room()))
             runCurrent()
 
             assertFalse(vm.state.value.loading)
@@ -179,10 +180,10 @@ class InventoryViewModelTest {
         try {
             val equipment=Equipment()
             val repo=object : InventoryRepository { override suspend fun getInventory()=sampleInventory }
-            val vm=InventoryViewModel(repo,equipment,Room())
+            val vm=InventoryViewModel(ManageInventory(repo,equipment,Room()))
             runCurrent()
             vm.toggleEquip(sampleInventory[1]); runCurrent()
-            val restored=InventoryViewModel(repo,equipment,Room());runCurrent()
+            val restored=InventoryViewModel(ManageInventory(repo,equipment,Room()));runCurrent()
             assertEquals(setOf(testItemHat.id),restored.state.value.equippedItemIds)
             equipment.fail=true
             restored.toggleEquip(sampleInventory[1]);runCurrent()
@@ -200,12 +201,12 @@ class InventoryViewModelTest {
         try {
             val room=Room()
             val repo=object : InventoryRepository { override suspend fun getInventory()=sampleInventory }
-            val vm=InventoryViewModel(repo,Equipment(),room);runCurrent()
+            val vm=InventoryViewModel(ManageInventory(repo,Equipment(),room));runCurrent()
             vm.togglePlace(sampleInventory[2])
             assertTrue(vm.state.value.placedItemIds.isEmpty())
             vm.togglePlace(sampleInventory[2]);runCurrent()
             assertEquals(setOf(testItemBed.id),vm.state.value.placedItemIds)
-            val restored=InventoryViewModel(repo,Equipment(),room);runCurrent()
+            val restored=InventoryViewModel(ManageInventory(repo,Equipment(),room));runCurrent()
             assertEquals(vm.state.value.room,restored.state.value.room)
             room.fail=true
             restored.togglePlace(sampleInventory[2]);runCurrent()

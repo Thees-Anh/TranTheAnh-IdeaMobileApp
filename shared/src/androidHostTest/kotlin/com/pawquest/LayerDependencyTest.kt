@@ -13,7 +13,7 @@ import kotlin.test.fail
  * - domain: pure business rules; no data, presentation, DI, UI toolkit, platform, network or
  *   serialization code (JSON shapes belong to data/dto).
  * - data: implements domain contracts; never reaches up into presentation, DI or UI state.
- * - presentation: talks to domain use cases/repositories only, never to data or the network client.
+ * - presentation: talks to domain use cases only, never to repositories, data or the network client.
  * - localization: translation catalog; UI that uses it lives in presentation.
  *
  * It runs on the JVM host because commonTest has no file-system access.
@@ -41,7 +41,14 @@ class LayerDependencyTest {
                 "androidx.compose", "org.jetbrains.compose",
             ),
         ),
-        Rule("presentation", listOf("com.pawquest.data", "com.pawquest.di", "io.github.jan", "io.ktor")),
+        Rule(
+            "presentation",
+            listOf(
+                "com.pawquest.data", "com.pawquest.di", "io.github.jan", "io.ktor",
+                // Screens and ViewModels reach data only through domain/usecase.
+                "com.pawquest.domain.repository",
+            ),
+        ),
         Rule("localization", listOf("com.pawquest.presentation", "com.pawquest.data", "com.pawquest.di")),
     )
 

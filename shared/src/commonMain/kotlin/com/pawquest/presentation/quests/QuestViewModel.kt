@@ -3,8 +3,7 @@ package com.pawquest.presentation.quests
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pawquest.domain.model.*
-import com.pawquest.domain.repository.QuestSessionRepository
-import com.pawquest.domain.repository.StartedQuestSession
+import com.pawquest.domain.model.StartedQuestSession
 import com.pawquest.domain.usecase.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -59,7 +58,7 @@ data class QuestManagementState(
 class QuestViewModel(
     private val getQuests: GetQuests, private val createQuest: CreateQuest,
     private val updateQuest: UpdateQuest, private val deleteQuest: DeleteQuest,
-    private val sessions: QuestSessionRepository,
+    private val completions: TrackQuestCompletions,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(QuestManagementState())
     val state = mutableState.asStateFlow()
@@ -84,7 +83,7 @@ class QuestViewModel(
     }
     fun refreshProgress() = viewModelScope.launch {
         try {
-            val count = sessions.dailyRewardCount()
+            val count = completions.dailyRewardCount()
             mutableState.value = state.value.copy(dailyCount = count, progressError = false)
         }
         catch (cancelled: CancellationException) { throw cancelled }
@@ -99,7 +98,7 @@ class QuestViewModel(
             try {
                 val today = kotlin.time.Clock.System.now().toLocalDateTime(kotlinx.datetime.TimeZone.UTC).date
                 val (daily, oneTime) = items.partition { it.quest.repeatType == QuestRepeatType.DAILY }
-                val done = sessions.completedQuests(daily.map { it.quest.id }, oneTime.map { it.quest.id }, today)
+                val done = completions.completed(daily.map { it.quest.id }, oneTime.map { it.quest.id }, today)
                 mutableState.value = state.value.copy(completedIds = done.done, completedTodayIds = done.doneToday)
             } catch (cancelled: CancellationException) { throw cancelled }
             // Unknown completion keeps the last known marks; the list itself still works.

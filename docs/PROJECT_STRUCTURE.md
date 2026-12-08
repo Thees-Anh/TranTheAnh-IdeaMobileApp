@@ -74,6 +74,7 @@ Các file mẫu trước đây ở thư mục gốc đã chuyển như sau:
 | Repository/Supabase | `shared/src/commonMain/kotlin/com/pawquest/data/` |
 | Định dạng JSON (gọi RPC, file lưu trên máy) | DTO `@Serializable` trong `shared/src/commonMain/kotlin/com/pawquest/data/dto/`, kèm hàm chuyển sang model domain |
 | Screen/ViewModel | `shared/src/commonMain/kotlin/com/pawquest/presentation/<feature>/` |
+| Use case cho ViewModel | `shared/src/commonMain/kotlin/com/pawquest/domain/usecase/`; ViewModel nhận use case qua constructor, không nhận repository |
 | Android host/rendering | `androidApp/src/main/` hoặc `shared/src/androidMain/` theo trách nhiệm |
 | Mẫu HTML/SVG | `design/prototypes/` hoặc `design/assets/` |
 | Asset app thực sự tải | Android assets hoặc shared Compose resources |
@@ -92,7 +93,7 @@ Các file mẫu trước đây ở thư mục gốc đã chuyển như sau:
 
 - `domain/` dùng `data`, `presentation`, `di`, `localization`, Compose, Android, Supabase, Ktor hoặc `kotlinx.serialization`;
 - `data/` dùng `presentation`, `di`, `localization` hoặc Compose;
-- `presentation/` dùng `data`, `di`, Supabase hoặc Ktor (chỉ đi qua use case/repository của domain);
+- `presentation/` dùng `data`, `di`, `domain/repository`, Supabase hoặc Ktor (ViewModel chỉ gọi use case trong `domain/usecase/`);
 - `localization/` dùng `presentation`, `data` hoặc `di`.
 
 Test không có danh sách ngoại lệ. Khi nó báo lỗi, hãy chuyển code về đúng tầng: trạng thái dùng chung giữa `data` và UI đặt ở `domain` dưới dạng `StateFlow` (ví dụ `domain/model/ConnectionStatus.kt`), còn Composable đặt ở `presentation/`. Model domain không mang `@Serializable`: tên trường JSON thuộc về DTO trong `data/dto/`, và định dạng file lưu trên máy được chốt bằng `PendingIntentFormatTest`.

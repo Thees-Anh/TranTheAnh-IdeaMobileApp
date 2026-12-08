@@ -3,8 +3,7 @@ package com.pawquest.presentation.gacha
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pawquest.domain.model.*
-import com.pawquest.domain.repository.*
-import com.pawquest.domain.usecase.OpenItemCase
+import com.pawquest.domain.usecase.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlin.uuid.Uuid
@@ -40,14 +39,9 @@ data class ItemCaseState(
  * never discarded due to failed reads or animation, and only acknowledgment
  * retires its durable request. Never automatically generate another opening. */
 class ItemCaseViewModel(
-    private val cases: ItemCaseRepository,
-    private val shards: ShardRepository,
-    private val pets: PetRepository,
-    private val inventory: InventoryRepository,
-    private val authentication: AuthenticationRepository,
-    private val journal: PendingItemCaseStore,
+    private val itemCase: ManageItemCase,
+    private val user: CurrentUser,
     private val bannerId: String=ItemCaseIds.DEFAULT_BANNER,
-    private val openItemCase: OpenItemCase=OpenItemCase(cases),
 ) : ViewModel() {
     private val mutable=MutableStateFlow(ItemCaseState())
     val state=mutable.asStateFlow()
@@ -59,7 +53,7 @@ class ItemCaseViewModel(
     private var balanceRevision=0
     init {
         viewModelScope.launch {
-            authentication.state.map { (it as? AuthenticationState.SignedIn)?.account?.userId }.distinctUntilChanged().collect { owner ->
+            user.ids.collect { owner ->
                 epoch++; job?.cancel(); historyJob?.cancel(); walletJob?.cancel()
                 mutable.value=ItemCaseState(userId=owner)
                 if(owner!=null) initialize()
@@ -76,12 +70,12 @@ class ItemCaseViewModel(
             fun current()=valid(owner,revision) && walletRead==walletRevision
             var failed=false
             try {
-                val balance=shards.getBalances()
+                val balance=itemCase.balances()
                 if(current()) mutable.value=state.value.copy(shards=balance,itemShards=balance.itemShards)
             } catch(cancelled: CancellationException) { throw cancelled }
             catch(_: Exception) {failed=true}
             try {
-                val ledger=shards.getItemLedger()
+                val ledger=itemCase.itemLedger()
                 check(ledger.all { it.userId==owner && it.currency==ShardCurrency.ITEM_SHARD })
                 if(current()) mutable.value=state.value.copy(shardLedger=ledger)
             } catch(cancelled: CancellationException) {throw cancelled}
@@ -97,21 +91,21 @@ class ItemCaseViewModel(
         mutable.value=state.value.copy(historyLoading=true,historyError=null)
         historyJob=viewModelScope.launch {
             try {
-                val rows=cases.getHistory()
+                val rows=itemCase.history()
                 if(valid(owner,revision)) mutable.value=state.value.copy(history=rows,historyLoading=false)
             } catch(cancelled: CancellationException) { throw cancelled }
             catch(_: Exception) { if(valid(owner,revision)) mutable.value=state.value.copy(historyLoading=false,historyError="Opening history couldn't load.") }
         }
     }
     private fun valid(owner: String,revision: Int)=epoch==revision && state.value.userId==owner &&
-        (authentication.state.value as? AuthenticationState.SignedIn)?.account?.userId==owner
+        user.id()==owner
     private fun initialize() {
         val owner=state.value.userId ?: return
         val revision=epoch
         mutable.value=state.value.copy(phase=ItemCasePhase.Loading)
         job=viewModelScope.launch {
             try {
-                val pending=journal.load(owner)
+                val pending=itemCase.pending(owner)
                 check(pending==null || pending.userId==owner)
                 if(!valid(owner,revision)) return@launch
                 mutable.value=state.value.copy(pending=pending)
@@ -138,7 +132,7 @@ class ItemCaseViewModel(
         job=viewModelScope.launch {
             try {
                 // The CAS also reconciles a request saved by an earlier instance.
-                val saved=journal.saveIfAbsent(request)
+                val saved=itemCase.remember(request)
                 check(saved.userId==request.userId)
                 if(!valid(saved.userId,revision)) return@launch
                 mutable.value=state.value.copy(pending=saved)
@@ -149,7 +143,7 @@ class ItemCaseViewModel(
     }
     private suspend fun submit(request: PendingItemCase,revision: Int) {
         try {
-            when(val response=openItemCase(request)) {
+            when(val response=itemCase.open(request)) {
                 is ItemCaseResponse.Opened -> {
                     val receipt=response.receipt
                     check(receipt.bannerId.equals(request.bannerId,true) && receipt.requestId.equals(request.requestId,true))
@@ -205,11 +199,11 @@ class ItemCaseViewModel(
             catch(cancelled: CancellationException) { throw cancelled }
             catch(_: Exception) { failed=true }
         }
-        read({ pets.restore().also { check(it.pet.userId==owner) } }) { mutable.value=state.value.copy(coins=it.coins) }
-        read({ shards.getBalances() }) { mutable.value=state.value.copy(shards=it,itemShards=it.itemShards) }
+        read({ itemCase.petSnapshot().also { check(it.pet.userId==owner) } }) { mutable.value=state.value.copy(coins=it.coins) }
+        read({ itemCase.balances() }) { mutable.value=state.value.copy(shards=it,itemShards=it.itemShards) }
         mutable.value=state.value.copy(inventoryAvailable=false)
-        read({ inventory.getInventory().also { check(it.all { row -> row.userId==owner }) } }) { mutable.value=state.value.copy(inventory=it,inventoryAvailable=true) }
-        read({ cases.getConfiguration(bannerId) }) { mutable.value=state.value.copy(case=it) }
+        read({ itemCase.inventory().also { check(it.all { row -> row.userId==owner }) } }) { mutable.value=state.value.copy(inventory=it,inventoryAvailable=true) }
+        read({ itemCase.configuration(bannerId) }) { mutable.value=state.value.copy(case=it) }
         if(valid(owner,revision) && readVersion==balanceRevision) mutable.value=state.value.copy(refreshing=false,
             synchronizationError=if(failed) "Some balances or inventory couldn't refresh. Retry synchronization." else null,
             error=if(failed && state.value.result==null) "Couldn't load Mystery Box data. Retry." else if(state.value.result==null) null else state.value.error)
@@ -243,7 +237,7 @@ class ItemCaseViewModel(
         mutable.value=state.value.copy(retiring=true)
         job=viewModelScope.launch {
             try {
-                journal.clear(pending)
+                itemCase.forget(pending)
                 if(valid(pending.userId,revision)) {
                     mutable.value=state.value.copy(phase=ItemCasePhase.Idle,pending=null,result=null,rejection=null,error=null,retiring=false)
                     onClosed()

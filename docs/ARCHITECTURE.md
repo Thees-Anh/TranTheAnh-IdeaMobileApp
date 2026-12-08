@@ -99,7 +99,7 @@ over the common inventory, avoiding two stock balances. See [SHOP_INVENTORY.md](
 for constraints, private backend primitives and future purchase boundaries.
 
 Migration 011 adds `shop_purchase` and typed shared purchase intent/result models.
-ItemRepository.purchase -> PurchaseItem -> ShopViewModel keeps UI state in commonMain.
+ItemRepository.purchase -> PurchaseItem -> ManageShop -> ShopViewModel keeps UI state in commonMain.
 Only the server calculates charges, serializes wallet updates, grants inventory and
 records debit receipts. Successful request UUIDs provide retry idempotency; purchase
 ledger rows have no reward day and cannot alter earning caps. ShopViewModel retains

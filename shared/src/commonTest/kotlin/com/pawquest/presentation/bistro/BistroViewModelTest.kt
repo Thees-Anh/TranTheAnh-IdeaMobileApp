@@ -1,5 +1,6 @@
 package com.pawquest.presentation.bistro
 
+import com.pawquest.domain.usecase.*
 import androidx.lifecycle.ViewModelStore
 import com.pawquest.domain.model.*
 import com.pawquest.domain.repository.*
@@ -44,7 +45,7 @@ class BistroViewModelTest {
         override suspend fun retryRestoration()=Unit
     }
     private fun signed(id: String)=AuthenticationState.SignedIn(UserAccount(id,null,"Test","pet","Mochi",1000,0))
-    private fun TestScope.model(f: Fixture,store: ViewModelStore): BistroViewModel = BistroViewModel(f,f,100).also {store.put("bistro",it);it.visible(true);runCurrent();it.loadMenu();runCurrent()}
+    private fun TestScope.model(f: Fixture,store: ViewModelStore): BistroViewModel = BistroViewModel(ManageBistro(f),CurrentUser(f),100).also {store.put("bistro",it);it.visible(true);runCurrent();it.loadMenu();runCurrent()}
     @Test fun explicitOrderUsesOneIntentAndReceiptControlsAnimation()=runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler));val f=Fixture();val store=ViewModelStore()
         try {

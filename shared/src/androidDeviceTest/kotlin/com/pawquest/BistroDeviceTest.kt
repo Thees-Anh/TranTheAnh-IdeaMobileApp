@@ -1,5 +1,6 @@
 package com.pawquest
 
+import com.pawquest.domain.usecase.*
 import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
@@ -69,7 +70,7 @@ class BistroFixtureActivity : ComponentActivity() {
             override suspend fun logout()=LogoutOutcome.SIGNED_OUT
             override suspend fun retryRestoration()=Unit
         }
-        model=BistroViewModel(repo,auth);viewModelStore.put("bistro",model)
+        model=BistroViewModel(ManageBistro(repo),CurrentUser(auth));viewModelStore.put("bistro",model)
         setContent {PawQuestTheme {
             CompositionLocalProvider(LocalPetController provides PetController(PetState(snapshot=snapshot,loading=false),{},{})) {
                 Column(Modifier.fillMaxSize().padding(12.dp)) {

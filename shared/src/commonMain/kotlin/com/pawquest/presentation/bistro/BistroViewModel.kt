@@ -3,7 +3,7 @@ package com.pawquest.presentation.bistro
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pawquest.domain.model.*
-import com.pawquest.domain.repository.*
+import com.pawquest.domain.usecase.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlin.uuid.Uuid
@@ -13,14 +13,14 @@ data class BistroState(val owner: String?=null,val menu: List<BistroItem> = empt
     val receipt: BistroReceipt?=null,val animationPending: Boolean=false,val error: String?=null) {
     val canOrder get()=owner!=null && menu.isNotEmpty() && !loading && !busy && !recovering && !storageError && pending==null && !animationPending
 }
-class BistroViewModel(private val pets: PetRepository,auth: AuthenticationRepository,private val timeoutMillis: Long=20_000): ViewModel() {
+class BistroViewModel(private val bistro: ManageBistro,user: CurrentUser,private val timeoutMillis: Long=20_000): ViewModel() {
     private val mutable=MutableStateFlow(BistroState());val state=mutable.asStateFlow()
     private var revision=0L
     private var presented=false
     fun visible(active: Boolean) {presented=active;if(!active) state.value.receipt?.let {animationFinished(it.id)}}
     init {
         viewModelScope.launch {
-            auth.state.map {(it as? AuthenticationState.SignedIn)?.account?.userId}.distinctUntilChanged().collectLatest {owner ->
+            user.ids.collectLatest {owner ->
                 val version=++revision;mutable.value=BistroState(owner=owner,recovering=owner!=null)
                 if(owner!=null) recover(owner,version)
             }
@@ -29,7 +29,7 @@ class BistroViewModel(private val pets: PetRepository,auth: AuthenticationReposi
     private fun valid(owner: String,version: Long)=revision==version && state.value.owner==owner
     private suspend fun recover(owner: String,version: Long) {
         try {
-            val pending=withTimeout(timeoutMillis) {pets.pendingMeal(owner)}
+            val pending=withTimeout(timeoutMillis) {bistro.pendingMeal(owner)}
             if(valid(owner,version)) mutable.value=state.value.copy(recovering=false,pending=pending,storageError=false,
                 error=if(pending!=null) "A meal needs confirmation. Retry the same request." else null)
         } catch(cancelled: CancellationException) {
@@ -42,7 +42,7 @@ class BistroViewModel(private val pets: PetRepository,auth: AuthenticationReposi
         if(state.value.loading) return
         val version=revision;mutable.value=state.value.copy(loading=true)
         viewModelScope.launch {
-            try {val rows=withTimeout(timeoutMillis) {pets.bistroMenu()}
+            try {val rows=withTimeout(timeoutMillis) {bistro.menu()}
                 if(valid(owner,version)) mutable.value=state.value.copy(menu=rows,error=if(rows.isEmpty()) "Bistro is unavailable. Please retry." else if(state.value.pending!=null) state.value.error else null)
             } catch(cancelled: CancellationException) {if(cancelled !is TimeoutCancellationException) throw cancelled
                 if(valid(owner,version)) mutable.value=state.value.copy(error="Bistro is unavailable. Please retry.")
@@ -69,18 +69,18 @@ class BistroViewModel(private val pets: PetRepository,auth: AuthenticationReposi
         viewModelScope.launch {
             try {
                 withTimeout(timeoutMillis) {
-                    val saved=pets.saveMeal(request)
+                    val saved=bistro.remember(request)
                     if(!valid(request.userId,version)) return@withTimeout
                     check(saved.userId==request.userId)
                     mutable.value=state.value.copy(pending=saved,storageError=false)
                     if(saved!=request) {mutable.value=state.value.copy(error="A meal needs confirmation. Retry the same request.");return@withTimeout}
-                    when(val result=pets.bistroFeed(saved)) {
+                    when(val result=bistro.feed(saved)) {
                         is BistroResponse.Fed -> if(valid(saved.userId,version)) {
                             check(result.receipt.userId==saved.userId && result.receipt.requestId==saved.requestId && result.receipt.itemId==saved.itemId)
                             mutable.value=state.value.copy(receipt=result.receipt,animationPending=true)
                         }
                         is BistroResponse.Rejected -> {
-                            pets.clearMeal(saved)
+                            bistro.forget(saved)
                             if(valid(saved.userId,version)) mutable.value=state.value.copy(pending=null,error=when(result.reason) {
                                 "insufficient_balance" -> "Not enough Coins for this meal."
                                 "pet_sleeping" -> "Wake your pet before ordering a meal."
@@ -105,7 +105,7 @@ class BistroViewModel(private val pets: PetRepository,auth: AuthenticationReposi
         val version=revision
         mutable.value=state.value.copy(animationPending=false,busy=true)
         viewModelScope.launch {
-            try {withTimeout(timeoutMillis) {pets.clearMeal(request)}
+            try {withTimeout(timeoutMillis) {bistro.forget(request)}
                 if(valid(request.userId,version)) mutable.value=state.value.copy(pending=null,error=null)
             } catch(cancelled: CancellationException) {if(cancelled !is TimeoutCancellationException) throw cancelled
                 if(valid(request.userId,version)) mutable.value=state.value.copy(error="The meal is saved. Retry to finish synchronization.")
