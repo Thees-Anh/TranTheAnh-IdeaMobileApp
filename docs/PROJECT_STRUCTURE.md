@@ -96,6 +96,8 @@ Các file mẫu trước đây ở thư mục gốc đã chuyển như sau:
 - `presentation/` dùng `data`, `di`, `domain/repository`, Supabase hoặc Ktor (ViewModel chỉ gọi use case trong `domain/usecase/`);
 - `localization/` dùng `presentation`, `data` hoặc `di`.
 
+Test thứ hai trong cùng file chặn mọi `class`, `object` hay hàm cấp cao nhất trong `domain/repository/`: thư mục này chỉ chứa interface. Bản cài đặt dự phòng (`InMemory…`, `Unavailable…`) nằm ở `data/repository/FallbackStores.kt`; quy tắc nghiệp vụ ở `domain/model/`, kiểm tra như `AppUpdateCheck` ở `domain/usecase/`.
+
 Test không có danh sách ngoại lệ. Khi nó báo lỗi, hãy chuyển code về đúng tầng: trạng thái dùng chung giữa `data` và UI đặt ở `domain` dưới dạng `StateFlow` (ví dụ `domain/model/ConnectionStatus.kt`), còn Composable đặt ở `presentation/`. Model domain không mang `@Serializable`: tên trường JSON thuộc về DTO trong `data/dto/`, và định dạng file lưu trên máy được chốt bằng `PendingIntentFormatTest`.
 
 Giữ ổn định `docs/AI_INSTRUCTIONS.md`, `docs/ARCHITECTURE.md`, `docs/IMPLEMENTATION_LOG.md` và `docs/TEST_REPORT.md`. `.agents/skills/` và `.run/` giữ vị trí công cụ tự phát hiện. `local.properties` vẫn ở root nhưng không được commit.

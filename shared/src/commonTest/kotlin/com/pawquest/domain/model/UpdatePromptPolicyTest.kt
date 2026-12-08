@@ -1,4 +1,4 @@
-package com.pawquest.domain.repository
+package com.pawquest.domain.model
 
 import kotlin.test.Test
 import kotlin.test.assertFalse

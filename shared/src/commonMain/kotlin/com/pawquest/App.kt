@@ -75,7 +75,7 @@ fun App(
     // Server-enforced minimum version; any failure leaves the app usable (fail-open).
     var updateRequired by remember { mutableStateOf(false) }
     LaunchedEffect(versionCode) {
-        updateRequired = resolvedContainer.koin.get<com.pawquest.domain.repository.AppUpdateCheck>().required(versionCode)
+        updateRequired = resolvedContainer.koin.get<com.pawquest.domain.usecase.AppUpdateCheck>().required(versionCode)
     }
     // Optional update offered by the store; postponing hides it for a day.
     var offeredUpdate by remember { mutableStateOf<Int?>(null) }

@@ -1,5 +1,6 @@
 package com.pawquest.presentation.shop
 
+import com.pawquest.data.repository.InMemoryPendingPurchaseStore
 import com.pawquest.domain.usecase.*
 import com.pawquest.domain.model.*
 import com.pawquest.domain.repository.ItemRepository
@@ -23,7 +24,7 @@ class ShopPurchaseTest {
                     return PurchaseResult(PurchaseStatus.INSUFFICIENT_BALANCE)
                 }
             }
-            val vm=ShopViewModel(ManageShop(repo));runCurrent()
+            val vm=ShopViewModel(ManageShop(repo,InMemoryPendingPurchaseStore()));runCurrent()
             vm.purchase(id,2)
             vm.purchase(id,2)
             runCurrent()

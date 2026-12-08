@@ -8,8 +8,3 @@ interface PendingLuckyOperationStore {
     suspend fun save(request: PendingLuckyOperation): PendingLuckyOperation
     suspend fun clear(request: PendingLuckyOperation)
 }
-class UnavailableLuckyOperationStore : PendingLuckyOperationStore {
-    override suspend fun load(owner: String): PendingLuckyOperation?=error("Secure storage unavailable")
-    override suspend fun save(request: PendingLuckyOperation): PendingLuckyOperation=error("Secure storage unavailable")
-    override suspend fun clear(request: PendingLuckyOperation): Unit=error("Secure storage unavailable")
-}

@@ -114,4 +114,34 @@ class LayerDependencyTest {
             fail("Layer rule violations:\n" + violations.joinToString("\n") { "  - $it" })
         }
     }
+
+    /**
+     * domain/repository is the list of contracts only. Implementations (including in-memory and
+     * "unavailable" stand-ins) belong to data; policies and checks to domain/model or domain/usecase.
+     */
+    @Test
+    fun domainRepositoryDeclaresInterfacesOnly() {
+        val src = srcRoot()
+        val topLevel = Regex("^(?:(?:public|internal|private|data|sealed|abstract|open|enum|value|inline)\\s+)*(class|object|fun|val|var)\\b")
+        val violations = mutableListOf<String>()
+        var scanned = 0
+        for (set in sourceSets) {
+            val dir = File(src, "$set/kotlin/com/pawquest/domain/repository")
+            if (!dir.isDirectory) continue
+            dir.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { file ->
+                scanned++
+                val path = file.relativeTo(src).invariantSeparatorsPath
+                codeOnly(file.readLines()).forEachIndexed { index, line ->
+                    // Only column-0 declarations are top level; members of an interface are indented.
+                    if (line.startsWith(" ") || line.startsWith("\t")) return@forEachIndexed
+                    if (line.startsWith("fun interface")) return@forEachIndexed
+                    topLevel.find(line)?.let { violations += "$path:${index + 1} declares a ${it.groupValues[1]}: ${line.trim()}" }
+                }
+            }
+        }
+        assertTrue(scanned > 0, "No Kotlin files found in domain/repository; the scan path is wrong")
+        if (violations.isNotEmpty()) {
+            fail("domain/repository must contain interfaces only:\n" + violations.joinToString("\n") { "  - $it" })
+        }
+    }
 }

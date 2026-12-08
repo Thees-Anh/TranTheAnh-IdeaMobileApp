@@ -52,13 +52,13 @@ data class AndroidRepositories(val authentication: AuthenticationRepository, val
     val progress: com.pawquest.domain.repository.ProgressRepository = com.pawquest.data.repository.UnconfiguredProgressRepository(),
     val itemCases: com.pawquest.domain.repository.ItemCaseRepository = com.pawquest.data.repository.UnconfiguredItemCaseRepository(),
     val shards: com.pawquest.domain.repository.ShardRepository = com.pawquest.data.repository.UnconfiguredShardRepository(),
-    val pendingItemCases: com.pawquest.domain.repository.PendingItemCaseStore = com.pawquest.domain.repository.UnavailablePendingItemCaseStore(),
-    val pendingItemExchange: com.pawquest.domain.repository.PendingItemExchangeStore = com.pawquest.domain.repository.UnavailableItemExchangeStore(),
+    val pendingItemCases: com.pawquest.domain.repository.PendingItemCaseStore = com.pawquest.data.repository.UnavailablePendingItemCaseStore(),
+    val pendingItemExchange: com.pawquest.domain.repository.PendingItemExchangeStore = com.pawquest.data.repository.UnavailableItemExchangeStore(),
     val luckyWheel: com.pawquest.domain.repository.LuckyWheelRepository = com.pawquest.data.repository.UnconfiguredLuckyWheelRepository(),
     val petExchange: com.pawquest.domain.repository.PetShardExchangeRepository = com.pawquest.data.repository.UnconfiguredLuckyWheelRepository(),
-    val pendingLucky: com.pawquest.domain.repository.PendingLuckyOperationStore = com.pawquest.domain.repository.UnavailableLuckyOperationStore(),
-    val pendingPurchases: com.pawquest.domain.repository.PendingPurchaseStore = com.pawquest.domain.repository.InMemoryPendingPurchaseStore(),
-    val appStatus: com.pawquest.domain.repository.AppStatusRepository = com.pawquest.domain.repository.UnconfiguredAppStatusRepository(),
+    val pendingLucky: com.pawquest.domain.repository.PendingLuckyOperationStore = com.pawquest.data.repository.UnavailableLuckyOperationStore(),
+    val pendingPurchases: com.pawquest.domain.repository.PendingPurchaseStore = com.pawquest.data.repository.InMemoryPendingPurchaseStore(),
+    val appStatus: com.pawquest.domain.repository.AppStatusRepository = com.pawquest.data.repository.UnconfiguredAppStatusRepository(),
     /** Shared by every repository above and the UI; see ConnectionStatus. */
     val connection: com.pawquest.domain.model.ConnectionStatus = com.pawquest.domain.model.ConnectionStatus())
 

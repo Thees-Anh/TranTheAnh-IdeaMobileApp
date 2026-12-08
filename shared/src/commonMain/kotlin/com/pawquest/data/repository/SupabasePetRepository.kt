@@ -3,7 +3,6 @@ package com.pawquest.data.repository
 import com.pawquest.domain.model.*
 import com.pawquest.domain.repository.PetRepository
 import com.pawquest.domain.repository.BistroIntentStore
-import com.pawquest.domain.repository.UnavailableBistroIntentStore
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.annotations.SupabaseInternal

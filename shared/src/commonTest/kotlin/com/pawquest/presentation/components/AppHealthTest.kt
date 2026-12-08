@@ -1,7 +1,7 @@
 package com.pawquest.presentation.components
 
 import com.pawquest.domain.repository.AppStatusRepository
-import com.pawquest.domain.repository.AppUpdateCheck
+import com.pawquest.domain.usecase.AppUpdateCheck
 import com.pawquest.domain.telemetry.supabaseOperation
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.runTest

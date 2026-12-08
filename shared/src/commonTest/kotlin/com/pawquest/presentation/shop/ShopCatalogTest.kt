@@ -1,5 +1,6 @@
 package com.pawquest.presentation.shop
 
+import com.pawquest.data.repository.InMemoryPendingPurchaseStore
 import com.pawquest.domain.usecase.*
 import com.pawquest.domain.model.*
 import com.pawquest.domain.repository.ItemRepository
@@ -17,7 +18,7 @@ class ShopCatalogTest {
                 override suspend fun getItems()=sampleCatalog
                 override suspend fun purchase(request: PurchaseRequest): PurchaseResult=error("No purchase expected")
             }
-            val vm=ShopViewModel(ManageShop(repo)); runCurrent()
+            val vm=ShopViewModel(ManageShop(repo,InMemoryPendingPurchaseStore())); runCurrent()
             vm.selectMysteryCase(); assertTrue(vm.state.value.mysteryCaseSelected)
             assertEquals(sampleCatalog,vm.state.value.catalog)
             ItemCategory.entries.forEach { category ->
@@ -44,7 +45,7 @@ class ShopCatalogTest {
                 override suspend fun purchase(request: PurchaseRequest): PurchaseResult =
                     PurchaseResult(PurchaseStatus.PURCHASED)
             }
-            val vm = ShopViewModel(ManageShop(repo))
+            val vm = ShopViewModel(ManageShop(repo,InMemoryPendingPurchaseStore()))
             runCurrent()
 
             assertEquals(3, vm.state.value.catalog.size)
@@ -64,7 +65,7 @@ class ShopCatalogTest {
                 override suspend fun purchase(request: PurchaseRequest): PurchaseResult =
                     PurchaseResult(PurchaseStatus.PURCHASED)
             }
-            val vm = ShopViewModel(ManageShop(repo))
+            val vm = ShopViewModel(ManageShop(repo,InMemoryPendingPurchaseStore()))
             runCurrent()
 
             assertEquals(ItemCategory.FOOD, vm.state.value.selectedCategory)
@@ -86,7 +87,7 @@ class ShopCatalogTest {
                 override suspend fun purchase(request: PurchaseRequest): PurchaseResult =
                     PurchaseResult(PurchaseStatus.PURCHASED)
             }
-            val vm = ShopViewModel(ManageShop(repo))
+            val vm = ShopViewModel(ManageShop(repo,InMemoryPendingPurchaseStore()))
             runCurrent()
 
             val food = sampleCatalog[0]

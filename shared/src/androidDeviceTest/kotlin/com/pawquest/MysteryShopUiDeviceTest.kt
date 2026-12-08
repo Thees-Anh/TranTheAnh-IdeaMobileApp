@@ -1,5 +1,6 @@
 package com.pawquest
 
+import com.pawquest.data.repository.InMemoryPendingPurchaseStore
 import com.pawquest.domain.usecase.*
 import android.content.Intent
 import android.graphics.Rect
@@ -105,7 +106,7 @@ class MysteryShopFixtureActivity : ComponentActivity() {
         }
         exchangeModel=ItemExchangeViewModel(ManageItemExchange(shardRepo,inventoryRepo,exchangeStore),CurrentUser(auth))
         viewModelStore.put("exchange",exchangeModel)
-        val shop=ShopViewModel(ManageShop(itemRepo))
+        val shop=ShopViewModel(ManageShop(itemRepo,InMemoryPendingPurchaseStore()))
         if(intent.getBooleanExtra("test_wheel_fallback",false)) luckyFixture.owned.addAll(redeemablePetCodes)
         wheelModel=LuckyWheelViewModel(ManageLuckyWheel(luckyFixture.backend,luckyFixture.backend,luckyFixture.journal,inventoryRepo,
             object : PetRepository {

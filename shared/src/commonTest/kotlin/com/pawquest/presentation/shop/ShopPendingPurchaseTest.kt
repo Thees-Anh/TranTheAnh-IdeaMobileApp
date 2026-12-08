@@ -2,7 +2,7 @@ package com.pawquest.presentation.shop
 
 import com.pawquest.domain.usecase.*
 import com.pawquest.domain.model.*
-import com.pawquest.domain.repository.InMemoryPendingPurchaseStore
+import com.pawquest.data.repository.InMemoryPendingPurchaseStore
 import com.pawquest.domain.repository.ItemRepository
 import com.pawquest.domain.model.PendingPurchase
 import com.pawquest.domain.repository.PendingPurchaseStore

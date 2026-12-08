@@ -6,7 +6,6 @@ import com.pawquest.domain.model.PendingBistroMeal
 import com.pawquest.domain.model.PendingPurchase
 import com.pawquest.domain.model.PurchaseRequest
 import com.pawquest.domain.repository.EquipmentRepository
-import com.pawquest.domain.repository.InMemoryPendingPurchaseStore
 import com.pawquest.domain.repository.InventoryRepository
 import com.pawquest.domain.repository.ItemRepository
 import com.pawquest.domain.repository.PendingPurchaseStore
@@ -54,7 +53,7 @@ class TrackQuestCompletions(private val sessions: QuestSessionRepository) {
 /** Catalog and purchases. A purchase is journaled before sending so a timeout retries with the same key. */
 class ManageShop(
     private val items: ItemRepository,
-    private val pending: PendingPurchaseStore = InMemoryPendingPurchaseStore(),
+    private val pending: PendingPurchaseStore,
 ) {
     private val purchaseItem = PurchaseItem(items)
     suspend fun catalog() = items.getItems()

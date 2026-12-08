@@ -22,11 +22,6 @@ interface PendingItemExchangeStore {
     suspend fun save(request: PendingItemExchange): PendingItemExchange
     suspend fun clear(request: PendingItemExchange)
 }
-class UnavailableItemExchangeStore: PendingItemExchangeStore {
-    override suspend fun load(userId: String): PendingItemExchange?=error("Exchange storage unavailable")
-    override suspend fun save(request: PendingItemExchange): PendingItemExchange=error("Exchange storage unavailable")
-    override suspend fun clear(request: PendingItemExchange): Unit=error("Exchange storage unavailable")
-}
 
 interface PendingItemCaseStore {
     suspend fun load(userId: String): PendingItemCase?
@@ -34,10 +29,4 @@ interface PendingItemCaseStore {
     suspend fun saveIfAbsent(request: PendingItemCase): PendingItemCase
     /** Compare-and-remove: never delete a newer or another account's request. */
     suspend fun clear(request: PendingItemCase)
-}
-
-class UnavailablePendingItemCaseStore : PendingItemCaseStore {
-    override suspend fun load(userId: String): PendingItemCase? = error("Durable Item Case storage is unavailable.")
-    override suspend fun saveIfAbsent(request: PendingItemCase): PendingItemCase = error("Durable Item Case storage is unavailable.")
-    override suspend fun clear(request: PendingItemCase): Unit = error("Durable Item Case storage is unavailable.")
 }

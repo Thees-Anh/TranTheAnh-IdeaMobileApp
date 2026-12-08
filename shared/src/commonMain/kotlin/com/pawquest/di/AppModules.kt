@@ -85,13 +85,13 @@ fun createAppContainer(
     progress: com.pawquest.domain.repository.ProgressRepository = com.pawquest.data.repository.UnconfiguredProgressRepository(),
     itemCases: com.pawquest.domain.repository.ItemCaseRepository = com.pawquest.data.repository.UnconfiguredItemCaseRepository(),
     shards: com.pawquest.domain.repository.ShardRepository = com.pawquest.data.repository.UnconfiguredShardRepository(),
-    pendingItemCases: com.pawquest.domain.repository.PendingItemCaseStore = com.pawquest.domain.repository.UnavailablePendingItemCaseStore(),
-    pendingItemExchange: com.pawquest.domain.repository.PendingItemExchangeStore = com.pawquest.domain.repository.UnavailableItemExchangeStore(),
+    pendingItemCases: com.pawquest.domain.repository.PendingItemCaseStore = com.pawquest.data.repository.UnavailablePendingItemCaseStore(),
+    pendingItemExchange: com.pawquest.domain.repository.PendingItemExchangeStore = com.pawquest.data.repository.UnavailableItemExchangeStore(),
     luckyWheel: com.pawquest.domain.repository.LuckyWheelRepository = com.pawquest.data.repository.UnconfiguredLuckyWheelRepository(),
     petExchange: com.pawquest.domain.repository.PetShardExchangeRepository = com.pawquest.data.repository.UnconfiguredLuckyWheelRepository(),
-    pendingLucky: com.pawquest.domain.repository.PendingLuckyOperationStore = com.pawquest.domain.repository.UnavailableLuckyOperationStore(),
-    pendingPurchases: com.pawquest.domain.repository.PendingPurchaseStore = com.pawquest.domain.repository.InMemoryPendingPurchaseStore(),
-    appStatus: com.pawquest.domain.repository.AppStatusRepository = com.pawquest.domain.repository.UnconfiguredAppStatusRepository(),
+    pendingLucky: com.pawquest.domain.repository.PendingLuckyOperationStore = com.pawquest.data.repository.UnavailableLuckyOperationStore(),
+    pendingPurchases: com.pawquest.domain.repository.PendingPurchaseStore = com.pawquest.data.repository.InMemoryPendingPurchaseStore(),
+    appStatus: com.pawquest.domain.repository.AppStatusRepository = com.pawquest.data.repository.UnconfiguredAppStatusRepository(),
     connection: com.pawquest.domain.model.ConnectionStatus = com.pawquest.domain.model.ConnectionStatus(),
 ) = koinApplication {
     modules(dataModule, domainModule, presentationModule, module {
@@ -115,6 +115,6 @@ fun createAppContainer(
         single<com.pawquest.domain.repository.PendingPurchaseStore> {pendingPurchases}
         single<com.pawquest.domain.repository.AppStatusRepository> {appStatus}
         single { connection }
-        factory {com.pawquest.domain.repository.AppUpdateCheck(get())}
+        factory {com.pawquest.domain.usecase.AppUpdateCheck(get())}
     })
 }

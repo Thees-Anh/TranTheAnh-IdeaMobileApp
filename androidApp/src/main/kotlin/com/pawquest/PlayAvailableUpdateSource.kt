@@ -5,7 +5,7 @@ import com.google.android.play.core.appupdate.AppUpdateInfo
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.install.model.UpdateAvailability
 import com.pawquest.domain.repository.AvailableUpdateSource
-import com.pawquest.domain.repository.UpdatePromptPolicy
+import com.pawquest.domain.model.UpdatePromptPolicy
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
