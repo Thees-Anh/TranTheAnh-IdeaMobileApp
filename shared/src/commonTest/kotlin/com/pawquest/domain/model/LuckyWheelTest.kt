@@ -1,8 +1,6 @@
 package com.pawquest.domain.model
 
 import com.pawquest.domain.model.*
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import kotlin.test.*
 
 class LuckyWheelTest {
@@ -47,23 +45,13 @@ class LuckyWheelTest {
         assertFailsWith<IllegalArgumentException> { fallback().copy(actualReward=WheelReward.PET_UNLOCKED,selectedPetId="mochi_cat",petShardsEarned=0) }
     }
     @Test fun paymentIsExplicitAndWireInputsContainNoFinancialAuthority() {
-        val json=Json.encodeToString(LuckyWheelSpinRequest(id,WheelPayment.TICKET,id))
-        assertTrue(json.contains("\"p_payment_method\":\"TICKET\""))
-        assertFalse(json.contains("reward")); assertFalse(json.contains("price")); assertFalse(json.contains("user"))
         assertFailsWith<IllegalArgumentException> { LuckyWheelSpinRequest("bad",WheelPayment.COINS,id) }
         assertFailsWith<IllegalArgumentException> { fallback().copy(payment=WheelPayment.TICKET) }
         assertFailsWith<IllegalArgumentException> { LuckyWheelBalances(0,-1,0) }
     }
     @Test fun petRedemptionUsesSpeciesAndBackendQuoteNotClientPrice() {
-        val json=Json.encodeToString(PetShardRequest("puppy",id))
-        assertTrue(json.contains("p_species_code")); assertFalse(json.contains("price"))
         assertFailsWith<IllegalArgumentException> { PetShardRequest("mochi_cat",id) }
         assertFailsWith<IllegalArgumentException> { PetShardQuote(id,id,"rabbit",0,stamp) }
         assertEquals(70,PetShardReceipt(id,id,id,"puppy",70,20,stamp).shardsSpent)
-    }
-    @Test fun serverReceiptSerializationPreservesBothOutcomeAndOriginalSector() {
-        val json=Json { ignoreUnknownKeys=true }
-        val receipt=fallback()
-        assertEquals(receipt,json.decodeFromString<LuckyWheelReceipt>(json.encodeToString(receipt)))
     }
 }

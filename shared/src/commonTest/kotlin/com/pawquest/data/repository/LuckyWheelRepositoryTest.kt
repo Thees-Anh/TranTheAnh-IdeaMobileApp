@@ -1,6 +1,7 @@
 package com.pawquest.data.repository
 
 import com.pawquest.data.repository.SupabaseLuckyWheelRepository
+import com.pawquest.data.dto.toDto
 import com.pawquest.domain.model.*
 import com.pawquest.presentation.gacha.LuckyWheelViewModel
 import io.github.jan.supabase.auth.*
@@ -47,7 +48,7 @@ class LuckyWheelRepositoryTest {
                 val body=Json.parseToJsonElement(request.body.toByteArray().decodeToString()).jsonObject
                 assertEquals(setOf("p_banner_id","p_request_id","p_payment_method"),body.keys)
                 assertEquals("TICKET",body.getValue("p_payment_method").jsonPrimitive.content)
-                buildJsonObject {put("status","spun");put("receipt",Json.encodeToJsonElement(receipt(if(invalid) owner else key)))}.toString()
+                buildJsonObject {put("status","spun");put("receipt",Json.encodeToJsonElement(receipt(if(invalid) owner else key).toDto()))}.toString()
             }
             respond(response,HttpStatusCode.OK,headersOf(HttpHeaders.ContentType,"application/json"))
         })

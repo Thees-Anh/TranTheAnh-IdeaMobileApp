@@ -3,14 +3,12 @@ package com.pawquest.domain.repository
 import com.pawquest.domain.model.PurchaseRequest
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.serialization.Serializable
 
 /**
  * A Shop purchase whose server outcome is not yet known. It is saved before the request is
  * sent and cleared only after the server answered, so a timeout followed by process death
  * still retries with the same request ID instead of looking like nothing happened.
  */
-@Serializable
 data class PendingPurchase(val userId: String,val itemId: String,val quantity: Int,val requestId: String) {
     val request get()=PurchaseRequest(itemId,quantity,requestId)
     companion object {

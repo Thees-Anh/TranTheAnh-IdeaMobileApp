@@ -35,7 +35,7 @@ class BistroFixtureActivity : ComponentActivity() {
     lateinit var model: BistroViewModel
     var calls=0;var coins=1000L;var xp=0L
     val owner="ba290000-0000-0000-0000-000000000001"
-    val menu by lazy {Json.decodeFromString<List<BistroItem>>(assets.open("bistro_menu.json").bufferedReader().use {it.readText()})}
+    val menu by lazy {Json.decodeFromString<List<com.pawquest.data.dto.BistroItemDto>>(assets.open("bistro_menu.json").bufferedReader().use {it.readText()}).map {it.toDomain()}}
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val species=intent.getStringExtra("species") ?: "puppy"

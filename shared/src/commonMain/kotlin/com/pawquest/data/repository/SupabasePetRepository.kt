@@ -53,13 +53,13 @@ class SupabasePetRepository(private val client: SupabaseClient,private val diagn
         check(client.auth.currentUserOrNull()?.id==owner) {"Account changed"}
         return json.parseToJsonElement(body)
     }
-    override suspend fun bistroMenu(): List<BistroItem> = json.decodeFromJsonElement<List<BistroItem>>(bistroRpc("bistro_menu")).also {rows ->
+    override suspend fun bistroMenu(): List<BistroItem> = json.decodeFromJsonElement<List<com.pawquest.data.dto.BistroItemDto>>(bistroRpc("bistro_menu")).map {it.toDomain()}.also {rows ->
         check(rows.size<=12 && rows.map {it.itemId}.distinct().size==rows.size && rows.map {it.assetId}.distinct().size==rows.size)
     }.sortedWith(compareBy({it.price},{it.order}))
     override suspend fun bistroFeed(request: PendingBistroMeal): BistroResponse {
         val body=bistroRpc("bistro_feed",buildJsonObject {put("p_item_id",request.itemId);put("p_request_id",request.requestId);put("p_expected_price",request.expectedPrice)},request.userId).jsonObject
         return if(body.getValue("status").jsonPrimitive.content=="fed") {
-            val receipt=json.decodeFromJsonElement<BistroReceipt>(body.getValue("receipt"))
+            val receipt=json.decodeFromJsonElement<com.pawquest.data.dto.BistroReceiptDto>(body.getValue("receipt")).toDomain()
             check(receipt.userId==request.userId && receipt.itemId==request.itemId && receipt.requestId==request.requestId && receipt.price==request.expectedPrice)
             BistroResponse.Fed(receipt)
         } else BistroResponse.Rejected(body.getValue("status").jsonPrimitive.content)

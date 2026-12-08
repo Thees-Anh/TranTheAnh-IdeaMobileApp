@@ -1,5 +1,7 @@
 package com.pawquest.data.repository
 
+import com.pawquest.data.dto.pendingPurchaseFromJournal
+import com.pawquest.data.dto.toJournal
 import android.content.Context
 import android.util.AtomicFile
 import com.pawquest.domain.repository.PendingPurchase
@@ -10,8 +12,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 
 /** Same project/account-scoped no-backup AtomicFile pattern as the Bistro and gacha journals. */
 class AndroidPendingPurchaseStore(context: Context,projectUrl: String): PendingPurchaseStore {
@@ -22,14 +22,14 @@ class AndroidPendingPurchaseStore(context: Context,projectUrl: String): PendingP
     private fun read(owner: String): PendingPurchase? {
         val file=file(owner)
         if(!file.baseFile.exists() && !File(file.baseFile.path+".bak").exists()) return null
-        return Json.decodeFromString<PendingPurchase>(file.openRead().bufferedReader().use {it.readText()}).also {check(it.userId==owner)}
+        return pendingPurchaseFromJournal(file.openRead().bufferedReader().use {it.readText()}).also {check(it.userId==owner)}
     }
     override suspend fun load(owner: String)=withContext(Dispatchers.IO) {lock(owner).withLock {read(owner)}}
     override suspend fun save(purchase: PendingPurchase)=withContext(Dispatchers.IO) {
         lock(purchase.userId).withLock {
             read(purchase.userId)?.let {return@withLock it}
             val file=file(purchase.userId);val stream=file.startWrite()
-            try {stream.write(Json.encodeToString(purchase).toByteArray(Charsets.UTF_8));file.finishWrite(stream)}
+            try {stream.write(purchase.toJournal().toByteArray(Charsets.UTF_8));file.finishWrite(stream)}
             catch(error: Exception) {file.failWrite(stream);throw error}
             purchase
         }

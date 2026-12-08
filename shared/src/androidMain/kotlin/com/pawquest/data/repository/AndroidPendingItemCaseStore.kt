@@ -1,5 +1,7 @@
 package com.pawquest.data.repository
 
+import com.pawquest.data.dto.pendingItemCaseFromJournal
+import com.pawquest.data.dto.toJournal
 import android.content.Context
 import android.util.AtomicFile
 import com.pawquest.domain.model.PendingItemCase
@@ -10,8 +12,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 
 /** Atomic, fsynced intent in noBackupFilesDir, isolated by project and account.
  * Contains UUIDs only, never credentials. Corrupt journals fail closed. */
@@ -23,7 +23,7 @@ class AndroidPendingItemCaseStore(context: Context,projectUrl: String) : Pending
     private fun read(owner: String): PendingItemCase? {
         val target=file(owner)
         if(!target.baseFile.exists() && !File(target.baseFile.path+".bak").exists()) return null
-        return Json.decodeFromString<PendingItemCase>(target.openRead().bufferedReader().use { it.readText() }).also { check(it.userId==owner) }
+        return pendingItemCaseFromJournal(target.openRead().bufferedReader().use { it.readText() }).also { check(it.userId==owner) }
     }
     override suspend fun load(userId: String)=withContext(Dispatchers.IO) { lock(userId).withLock { read(userId) } }
     override suspend fun saveIfAbsent(request: PendingItemCase)=withContext(Dispatchers.IO) {
@@ -31,7 +31,7 @@ class AndroidPendingItemCaseStore(context: Context,projectUrl: String) : Pending
             read(request.userId)?.let { return@withLock it }
             val target=file(request.userId)
             val stream=target.startWrite()
-            try { stream.write(Json.encodeToString(request).toByteArray(Charsets.UTF_8)); target.finishWrite(stream) }
+            try { stream.write(request.toJournal().toByteArray(Charsets.UTF_8)); target.finishWrite(stream) }
             catch(error: Exception) { target.failWrite(stream); throw error }
             request
         }

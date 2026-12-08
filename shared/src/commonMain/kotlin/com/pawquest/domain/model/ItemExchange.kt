@@ -1,9 +1,7 @@
 package com.pawquest.domain.model
 
-import kotlinx.serialization.Serializable
 import kotlin.time.Instant
 
-@Serializable
 data class PendingItemExchange(val userId: String,val itemId: String,val requestId: String,val confirmed: Boolean=false) {
     init {listOf(userId,itemId,requestId).forEach(::requireCaseUuid)}
 }

@@ -10,7 +10,8 @@ import kotlin.test.fail
  * production Kotlin file in commonMain, androidMain and iosMain. Both import lines and fully
  * qualified names in code (`com.pawquest.data.Foo.bar()`) count as a dependency.
  *
- * - domain: pure business rules; no data, presentation, DI, UI toolkit, platform or network code.
+ * - domain: pure business rules; no data, presentation, DI, UI toolkit, platform, network or
+ *   serialization code (JSON shapes belong to data/dto).
  * - data: implements domain contracts; never reaches up into presentation, DI or UI state.
  * - presentation: talks to domain use cases/repositories only, never to data or the network client.
  * - localization: translation catalog; UI that uses it lives in presentation.
@@ -28,6 +29,8 @@ class LayerDependencyTest {
                 "com.pawquest.localization", "com.pawquest.resources",
                 "androidx", "android", "org.jetbrains.compose", "platform",
                 "io.github.jan", "io.ktor",
+                // Wire and storage formats are data concerns: DTOs live in data/dto.
+                "kotlinx.serialization",
             ),
         ),
         Rule(

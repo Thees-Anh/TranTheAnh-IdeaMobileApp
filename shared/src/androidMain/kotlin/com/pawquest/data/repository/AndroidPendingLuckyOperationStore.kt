@@ -1,5 +1,7 @@
 package com.pawquest.data.repository
 
+import com.pawquest.data.dto.pendingLuckyOperationFromJournal
+import com.pawquest.data.dto.toJournal
 import android.content.Context
 import android.util.AtomicFile
 import com.pawquest.domain.model.PendingLuckyOperation
@@ -10,8 +12,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 
 /** Atomic, fsynced intent in noBackupFilesDir, isolated by project and account.
  * Contains UUIDs only, never credentials. Corrupt journals fail closed. */
@@ -23,7 +23,7 @@ class AndroidPendingLuckyOperationStore(context: Context,projectUrl: String) : P
     private fun read(owner: String): PendingLuckyOperation? {
         val target=file(owner)
         if(!target.baseFile.exists() && !File(target.baseFile.path+".bak").exists()) return null
-        return Json.decodeFromString<PendingLuckyOperation>(target.openRead().bufferedReader().use { it.readText() }).also { check(it.userId==owner) }
+        return pendingLuckyOperationFromJournal(target.openRead().bufferedReader().use { it.readText() }).also { check(it.userId==owner) }
     }
     override suspend fun load(owner: String)=withContext(Dispatchers.IO) { lock(owner).withLock { read(owner) } }
     override suspend fun save(request: PendingLuckyOperation)=withContext(Dispatchers.IO) {
@@ -32,7 +32,7 @@ class AndroidPendingLuckyOperationStore(context: Context,projectUrl: String) : P
             if(previous!=null && (previous.kind!=request.kind || previous.copy(confirmed=request.confirmed)!=request || previous.confirmed || !request.confirmed)) return@withLock previous
             val target=file(request.userId)
             val stream=target.startWrite()
-            try { stream.write(Json.encodeToString(request).toByteArray(Charsets.UTF_8)); target.finishWrite(stream) }
+            try { stream.write(request.toJournal().toByteArray(Charsets.UTF_8)); target.finishWrite(stream) }
             catch(error: Exception) { target.failWrite(stream); throw error }
             request
         }

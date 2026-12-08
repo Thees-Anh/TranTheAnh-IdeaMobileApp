@@ -1,5 +1,6 @@
 package com.pawquest.data.repository
 
+import com.pawquest.data.dto.*
 import com.pawquest.domain.model.*
 import com.pawquest.domain.repository.*
 import io.github.jan.supabase.SupabaseClient
@@ -32,14 +33,14 @@ class SupabaseLuckyWheelRepository(private val client: SupabaseClient) : LuckyWh
     }
     override suspend fun configuration(bannerId: String): LuckyWheelConfiguration {
         requireCaseUuid(bannerId)
-        return json.decodeFromJsonElement<LuckyWheelConfiguration>(rpc("lucky_wheel_config",buildJsonObject {put("p_banner_id",bannerId)}))
+        return json.decodeFromJsonElement<LuckyWheelConfigurationDto>(rpc("lucky_wheel_config",buildJsonObject {put("p_banner_id",bannerId)})).toDomain()
             .also {check(it.bannerId==bannerId)}
     }
-    override suspend fun balances()=json.decodeFromJsonElement<LuckyWheelBalances>(rpc("lucky_wheel_balances"))
+    override suspend fun balances()=json.decodeFromJsonElement<LuckyWheelBalancesDto>(rpc("lucky_wheel_balances")).toDomain()
     override suspend fun spin(request: LuckyWheelSpinRequest,expectedOwner: String): LuckyWheelResponse {
-        val body=rpc("lucky_wheel_spin",json.encodeToJsonElement(request).jsonObject,expectedOwner).jsonObject
+        val body=rpc("lucky_wheel_spin",json.encodeToJsonElement(request.toDto()).jsonObject,expectedOwner).jsonObject
         return if(body.getValue("status").jsonPrimitive.content=="spun") {
-            val receipt=json.decodeFromJsonElement<LuckyWheelReceipt>(body.getValue("receipt"))
+            val receipt=json.decodeFromJsonElement<LuckyWheelReceiptDto>(body.getValue("receipt")).toDomain()
             check(receipt.requestId==request.requestId && receipt.bannerId==request.bannerId && receipt.payment==request.payment)
             LuckyWheelResponse.Spun(receipt)
         } else LuckyWheelResponse.Rejected(rejection(body))
@@ -52,20 +53,20 @@ class SupabaseLuckyWheelRepository(private val client: SupabaseClient) : LuckyWh
         }).jsonArray
         check(records.size<=limit.coerceIn(1,50))
         val owner=checkNotNull(client.auth.currentUserOrNull()?.id)
-        return records.map {check(it.jsonObject.getValue("user_id").jsonPrimitive.content==owner);json.decodeFromJsonElement<LuckyWheelReceipt>(it)}
+        return records.map {check(it.jsonObject.getValue("user_id").jsonPrimitive.content==owner);json.decodeFromJsonElement<LuckyWheelReceiptDto>(it).toDomain()}
     }
-    override suspend fun catalog()=json.decodeFromJsonElement<List<PetShardCatalogEntry>>(rpc("pet_shard_catalog")).also { rows ->
+    override suspend fun catalog()=json.decodeFromJsonElement<List<PetShardCatalogEntryDto>>(rpc("pet_shard_catalog")).map {it.toDomain()}.also { rows ->
         check(rows.map {it.speciesCode}.toSet().size==rows.size && rows.all {it.speciesCode in redeemablePetCodes && it.price>0})
     }
     override suspend fun quote(request: PetShardRequest,expectedOwner: String)=exchange("pet_shard_quote",request,expectedOwner)
     override suspend fun redeem(request: PetShardRequest,expectedOwner: String)=exchange("pet_shard_redeem",request,expectedOwner)
     private suspend fun exchange(name: String,request: PetShardRequest,expectedOwner: String): PetShardResponse {
-        val body=rpc(name,json.encodeToJsonElement(request).jsonObject,expectedOwner).jsonObject
+        val body=rpc(name,json.encodeToJsonElement(request.toDto()).jsonObject,expectedOwner).jsonObject
         return when(body.getValue("status").jsonPrimitive.content) {
-            "quoted" -> PetShardResponse.Quoted(json.decodeFromJsonElement<PetShardQuote>(body.getValue("quote")).also {
+            "quoted" -> PetShardResponse.Quoted(json.decodeFromJsonElement<PetShardQuoteDto>(body.getValue("quote")).toDomain().also {
                 check(it.speciesCode==request.speciesCode && it.requestId==request.requestId)
             })
-            "redeemed" -> PetShardResponse.Redeemed(json.decodeFromJsonElement<PetShardReceipt>(body.getValue("receipt")).also {
+            "redeemed" -> PetShardResponse.Redeemed(json.decodeFromJsonElement<PetShardReceiptDto>(body.getValue("receipt")).toDomain().also {
                 check(it.speciesCode==request.speciesCode && it.requestId==request.requestId)
             })
             else -> PetShardResponse.Rejected(rejection(body))

@@ -1,6 +1,7 @@
 package com.pawquest.data.repository
 
 import com.pawquest.data.repository.SupabasePetRepository
+import com.pawquest.data.dto.toDto
 import com.pawquest.domain.model.*
 import io.github.jan.supabase.auth.*
 import io.github.jan.supabase.auth.providers.builtin.Email
@@ -47,7 +48,7 @@ class BistroRepositoryTest {
                 assertEquals(setOf("p_item_id","p_request_id","p_expected_price"),params.keys)
                 assertEquals(item,params.getValue("p_item_id").jsonPrimitive.content)
                 assertEquals(10,params.getValue("p_expected_price").jsonPrimitive.int)
-                buildJsonObject {put("status","fed");put("receipt",Json.encodeToJsonElement(receipt(if(wrong) owner else key)))}.toString()
+                buildJsonObject {put("status","fed");put("receipt",Json.encodeToJsonElement(receipt(if(wrong) owner else key).toDto()))}.toString()
             }
             respond(response,HttpStatusCode.OK,headersOf(HttpHeaders.ContentType,"application/json"))
         })
@@ -65,7 +66,7 @@ class BistroRepositoryTest {
         sdk=client(MockEngine {request ->
             val response=if(request.url.encodedPath=="/auth/v1/token") session() else {
                 sdk.auth.setSessionStatus(SessionStatus.NotAuthenticated())
-                buildJsonObject {put("status","fed");put("receipt",Json.encodeToJsonElement(receipt()))}.toString()
+                buildJsonObject {put("status","fed");put("receipt",Json.encodeToJsonElement(receipt().toDto()))}.toString()
             };respond(response,HttpStatusCode.OK,headersOf(HttpHeaders.ContentType,"application/json"))
         })
         try {

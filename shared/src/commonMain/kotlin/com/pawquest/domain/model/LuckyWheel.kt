@@ -1,22 +1,20 @@
 package com.pawquest.domain.model
 
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 import kotlin.time.Instant
 
-@Serializable enum class WheelPayment { COINS, TICKET }
-@Serializable enum class WheelSector {
+enum class WheelPayment { COINS, TICKET }
+enum class WheelSector {
     FOOD, COINS_50, PET_SHARDS_5, PET_SHARDS_10, LUCKY_TICKET_1, PET_SHARDS_20, PET_SHARDS_50, PET_UNLOCK
 }
-@Serializable enum class WheelReward { FOOD, COINS, PET_SHARDS, TICKET, PET_UNLOCKED, PET_UNLOCK_CONVERTED_TO_SHARDS }
+enum class WheelReward { FOOD, COINS, PET_SHARDS, TICKET, PET_UNLOCKED, PET_UNLOCK_CONVERTED_TO_SHARDS }
 
 /** Display data only. All draw, payment, ownership and reward decisions belong to PostgreSQL. */
-@Serializable data class WheelSectorConfiguration(
-    @SerialName("sector_id") val sector: WheelSector,
+data class WheelSectorConfiguration(
+    val sector: WheelSector,
     val position: Int,
     val weight: Int,
     val amount: Int,
-    @SerialName("food_item_id") val foodItemId: String? = null,
+    val foodItemId: String? = null,
 ) {
     init {
         require(position == sector.ordinal && weight in 1..10_000 && amount in 1..1_000_000)
@@ -24,14 +22,14 @@ import kotlin.time.Instant
         foodItemId?.let(::requireCaseUuid)
     }
 }
-@Serializable data class LuckyWheelConfiguration(
-    @SerialName("banner_id") val bannerId: String,
+data class LuckyWheelConfiguration(
+    val bannerId: String,
     val enabled: Boolean,
-    @SerialName("version_id") val versionId: String,
+    val versionId: String,
     val version: Int,
-    @SerialName("price_coins") val priceCoins: Int,
-    @SerialName("ticket_cost") val ticketCost: Int,
-    @SerialName("fallback_pet_shards") val fallbackPetShards: Int,
+    val priceCoins: Int,
+    val ticketCost: Int,
+    val fallbackPetShards: Int,
     val sectors: List<WheelSectorConfiguration>,
 ) {
     init {
@@ -40,47 +38,47 @@ import kotlin.time.Instant
         require(sectors.size == 8 && sectors.map { it.sector }.toSet().size == 8 && sectors.sumOf { it.weight } == 10_000)
     }
 }
-@Serializable data class LuckyWheelBalances(val coins: Long, val tickets: Long, @SerialName("pet_shards") val petShards: Long) {
+data class LuckyWheelBalances(val coins: Long, val tickets: Long, val petShards: Long) {
     init { require(coins >= 0 && tickets >= 0 && petShards >= 0) }
 }
 /** Exactly the three accepted spin inputs; there is no client reward/price/seed/user field. */
-@Serializable data class LuckyWheelSpinRequest(
-    @SerialName("p_banner_id") val bannerId: String,
-    @SerialName("p_payment_method") val payment: WheelPayment,
-    @SerialName("p_request_id") val requestId: String,
+data class LuckyWheelSpinRequest(
+    val bannerId: String,
+    val payment: WheelPayment,
+    val requestId: String,
 ) {
     init { requireCaseUuid(bannerId); requireCaseUuid(requestId) }
 }
-@Serializable data class PetShardRequest(
-    @SerialName("p_species_code") val speciesCode: String,
-    @SerialName("p_request_id") val requestId: String,
+data class PetShardRequest(
+    val speciesCode: String,
+    val requestId: String,
 ) {
     init { require(speciesCode in redeemablePetCodes); requireCaseUuid(requestId) }
 }
 val redeemablePetCodes: Set<String> = setOf("rabbit", "puppy", "capybara")
 
 /** Original sector is independent of actual reward; never substitute shards for PET_UNLOCK in the animation. */
-@Serializable data class LuckyWheelReceipt(
-    @SerialName("transaction_id") val transactionId: String,
-    @SerialName("request_id") val requestId: String,
-    @SerialName("banner_id") val bannerId: String,
-    @SerialName("version_id") val versionId: String,
-    @SerialName("configuration_version") val configurationVersion: Int,
-    @SerialName("original_sector_id") val originalSector: WheelSector,
-    @SerialName("payment_method") val payment: WheelPayment,
-    @SerialName("coins_spent") val coinsSpent: Int,
-    @SerialName("tickets_spent") val ticketsSpent: Int,
-    @SerialName("actual_reward_type") val actualReward: WheelReward,
-    @SerialName("food_item_id") val foodItemId: String? = null,
-    @SerialName("food_quantity") val foodQuantity: Int,
-    @SerialName("selected_pet_id") val selectedPetId: String? = null,
-    @SerialName("pet_shards_earned") val petShardsEarned: Int,
-    @SerialName("tickets_earned") val ticketsEarned: Int,
-    @SerialName("coins_earned") val coinsEarned: Int,
-    @SerialName("coins_balance_after") val coinsBalanceAfter: Long,
-    @SerialName("pet_shards_balance_after") val petShardsBalanceAfter: Long,
-    @SerialName("tickets_balance_after") val ticketsBalanceAfter: Long,
-    @SerialName("created_at") val createdAt: String,
+data class LuckyWheelReceipt(
+    val transactionId: String,
+    val requestId: String,
+    val bannerId: String,
+    val versionId: String,
+    val configurationVersion: Int,
+    val originalSector: WheelSector,
+    val payment: WheelPayment,
+    val coinsSpent: Int,
+    val ticketsSpent: Int,
+    val actualReward: WheelReward,
+    val foodItemId: String? = null,
+    val foodQuantity: Int,
+    val selectedPetId: String? = null,
+    val petShardsEarned: Int,
+    val ticketsEarned: Int,
+    val coinsEarned: Int,
+    val coinsBalanceAfter: Long,
+    val petShardsBalanceAfter: Long,
+    val ticketsBalanceAfter: Long,
+    val createdAt: String,
 ) {
     init {
         listOf(transactionId, requestId, bannerId, versionId).forEach(::requireCaseUuid)
@@ -105,26 +103,26 @@ val redeemablePetCodes: Set<String> = setOf("rabbit", "puppy", "capybara")
         Instant.parse(createdAt)
     }
 }
-@Serializable data class PetShardQuote(
-    @SerialName("request_id") val requestId: String,
-    @SerialName("version_id") val versionId: String,
-    @SerialName("species_code") val speciesCode: String,
+data class PetShardQuote(
+    val requestId: String,
+    val versionId: String,
+    val speciesCode: String,
     val price: Int,
-    @SerialName("expires_at") val expiresAt: String,
+    val expiresAt: String,
 ) {
     init {
         requireCaseUuid(requestId); requireCaseUuid(versionId)
         require(speciesCode in redeemablePetCodes && price in 1..1_000_000); Instant.parse(expiresAt)
     }
 }
-@Serializable data class PetShardReceipt(
-    @SerialName("transaction_id") val transactionId: String,
-    @SerialName("request_id") val requestId: String,
-    @SerialName("version_id") val versionId: String,
-    @SerialName("species_code") val speciesCode: String,
-    @SerialName("shards_spent") val shardsSpent: Int,
-    @SerialName("pet_shards_balance_after") val petShardsBalanceAfter: Long,
-    @SerialName("created_at") val createdAt: String,
+data class PetShardReceipt(
+    val transactionId: String,
+    val requestId: String,
+    val versionId: String,
+    val speciesCode: String,
+    val shardsSpent: Int,
+    val petShardsBalanceAfter: Long,
+    val createdAt: String,
 ) {
     init {
         listOf(transactionId, requestId, versionId).forEach(::requireCaseUuid)
@@ -132,11 +130,11 @@ val redeemablePetCodes: Set<String> = setOf("rabbit", "puppy", "capybara")
         Instant.parse(createdAt)
     }
 }
-@Serializable data class PetShardCatalogEntry(
-    @SerialName("version_id") val versionId: String,
-    @SerialName("species_code") val speciesCode: String,
+data class PetShardCatalogEntry(
+    val versionId: String,
+    val speciesCode: String,
     val price: Int, val name: String,
-    @SerialName("renderer_key") val rendererKey: String,
+    val rendererKey: String,
     val owned: Boolean,
 )
 

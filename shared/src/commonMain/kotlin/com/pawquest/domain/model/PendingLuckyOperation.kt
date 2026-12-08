@@ -1,9 +1,7 @@
 package com.pawquest.domain.model
 
-import kotlinx.serialization.Serializable
-
-@Serializable enum class LuckyOperationKind { SPIN, PET_REDEMPTION }
-@Serializable data class PendingLuckyOperation(
+enum class LuckyOperationKind { SPIN, PET_REDEMPTION }
+data class PendingLuckyOperation(
     val userId: String,val requestId: String,val kind: LuckyOperationKind,
     val bannerId: String?=null,val payment: WheelPayment?=null,val speciesCode: String?=null,val confirmed: Boolean=false,
 ) {

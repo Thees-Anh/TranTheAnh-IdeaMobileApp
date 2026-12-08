@@ -1,6 +1,5 @@
 package com.pawquest.domain.model
 
-import kotlinx.serialization.Serializable
 import kotlin.time.Instant
 
 object ItemCaseIds { const val DEFAULT_BANNER = "e2400000-0000-0000-0000-000000000001" }
@@ -9,7 +8,6 @@ internal fun requireCaseUuid(value: String) {
 }
 
 /** Durable intent only. Never persist client-computed rewards, prices or ownership. */
-@Serializable
 data class PendingItemCase(val userId: String, val bannerId: String, val requestId: String) {
     init { requireCaseUuid(userId); requireCaseUuid(bannerId); requireCaseUuid(requestId) }
 }
