@@ -8,10 +8,14 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 /**
- * App-wide connectivity as observed by server calls. Repositories report it; the UI observes
+ * Connectivity as observed by server calls. Repositories report it; the UI observes
  * [offlineDataFrom] to show the offline banner and to refresh once the connection returns.
+ *
+ * One instance is shared through DI by every repository and the UI of an app container.
+ * Repositories built on their own (tests, previews) get a private instance, so state never
+ * leaks between them.
  */
-object ConnectionStatus {
+class ConnectionStatus {
     private val state = MutableStateFlow<Instant?>(null)
 
     /** When non-null, the UI shows cached data last confirmed at this instant. */

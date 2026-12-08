@@ -63,6 +63,7 @@ class SupabaseAuthenticationRepository(
     scope: CoroutineScope,
     private val onAccountDiagnostic: (String) -> Unit = {},
     private val offline: OfflineCache = MemoryOfflineCache(),
+    private val connection: ConnectionStatus = ConnectionStatus(),
 ) : AuthenticationRepository {
     private val cacheJson = Json { ignoreUnknownKeys = true }
     private fun cachedAccount(): UserAccount? = offline.read(OfflineKeys.ACCOUNT)?.let {
@@ -72,7 +73,7 @@ class SupabaseAuthenticationRepository(
     private fun signInFromCache(expectedUser: String?): Boolean {
         val cached = cachedAccount() ?: return false
         if (expectedUser != null && cached.userId != expectedUser) return false
-        ConnectionStatus.usingCache(offline.savedAt(OfflineKeys.ACCOUNT))
+        connection.usingCache(offline.savedAt(OfflineKeys.ACCOUNT))
         mutableState.value = AuthenticationState.SignedIn(cached)
         return true
     }
@@ -139,7 +140,7 @@ class SupabaseAuthenticationRepository(
         val current = mutableState.value as? AuthenticationState.SignedIn
         val sameUser = current != null && current.account.userId == user?.id
         // Same account already shown: only re-confirm it when it came from the offline cache.
-        if (sameUser && ConnectionStatus.offlineDataFrom.value == null) return
+        if (sameUser && connection.offlineDataFrom.value == null) return
         // Keep the signed-in UI (and its ViewModels) while confirming a cached account in the background.
         if (!sameUser) mutableState.value = AuthenticationState.Restoring
         try {
@@ -156,7 +157,7 @@ class SupabaseAuthenticationRepository(
                 offline.save(OfflineKeys.ACCOUNT, cacheJson.encodeToString(CachedAccount.serializer(), CachedAccount(
                     account.userId, account.email, account.displayName, account.petId, account.petName, account.coins, account.petXp,
                     account.signInMethods)))
-                ConnectionStatus.online()
+                connection.online()
                 mutableState.value = AuthenticationState.SignedIn(account)
             }
         } catch (cancelled: CancellationException) {
@@ -213,7 +214,7 @@ class SupabaseAuthenticationRepository(
         } catch (_: Exception) {
             outcome = LogoutOutcome.LOCAL_ONLY
         } finally {
-            offline.clear(); ConnectionStatus.online()
+            offline.clear(); connection.online()
             // Never leave a reusable local refresh token after an offline sign-out.
             try {
                 withContext(NonCancellable) { client.auth.clearSession() }
@@ -282,7 +283,7 @@ class SupabaseAuthenticationRepository(
             throw AuthenticationException(if (error is RestException) AuthFailure.DELETION else AuthFailure.NETWORK)
         }
         // The identity and its refresh tokens are gone server-side; only local cleanup remains.
-        offline.clear(); ConnectionStatus.online()
+        offline.clear(); connection.online()
         generation++
         signingOut = true
         try { withContext(NonCancellable) { runCatching { client.auth.clearSession() } } }

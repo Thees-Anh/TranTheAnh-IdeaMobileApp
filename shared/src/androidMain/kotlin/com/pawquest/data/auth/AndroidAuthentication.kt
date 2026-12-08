@@ -58,7 +58,9 @@ data class AndroidRepositories(val authentication: AuthenticationRepository, val
     val petExchange: com.pawquest.domain.repository.PetShardExchangeRepository = com.pawquest.data.repository.UnconfiguredLuckyWheelRepository(),
     val pendingLucky: com.pawquest.domain.repository.PendingLuckyOperationStore = com.pawquest.domain.repository.UnavailableLuckyOperationStore(),
     val pendingPurchases: com.pawquest.domain.repository.PendingPurchaseStore = com.pawquest.domain.repository.InMemoryPendingPurchaseStore(),
-    val appStatus: com.pawquest.domain.repository.AppStatusRepository = com.pawquest.domain.repository.UnconfiguredAppStatusRepository())
+    val appStatus: com.pawquest.domain.repository.AppStatusRepository = com.pawquest.domain.repository.UnconfiguredAppStatusRepository(),
+    /** Shared by every repository above and the UI; see ConnectionStatus. */
+    val connection: com.pawquest.domain.model.ConnectionStatus = com.pawquest.domain.model.ConnectionStatus())
 
 fun createAndroidRepositories(context: Context, url: String, publishableKey: String, debug: Boolean,
     telemetry: Telemetry = NoOpTelemetry) =
@@ -85,15 +87,16 @@ fun createAndroidRepositories(context: Context, url: String, publishableKey: Str
             install(Postgrest)
         }
         val offline = com.pawquest.data.offline.AndroidOfflineCache(context)
+        val connection = com.pawquest.domain.model.ConnectionStatus()
         AndroidRepositories(
             SupabaseAuthenticationRepository(client, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate), { diagnostic ->
                 if (debug) android.util.Log.w("PawQuestAccount", diagnostic)
-            }, offline),
-            SupabaseQuestRepository(client, offline),
+            }, offline, connection),
+            SupabaseQuestRepository(client, offline, connection),
             SupabaseQuestSessionRepository(client),
-            SupabaseFocusRepository(client),
+            SupabaseFocusRepository(client, connection),
             SupabasePetRepository(client,{message -> if(debug) android.util.Log.d("PawQuestPet",message)},
-                com.pawquest.data.repository.AndroidBistroIntentStore(context,url),offline),
+                com.pawquest.data.repository.AndroidBistroIntentStore(context,url),offline,connection),
             SupabaseItemRepository(client),
             SupabaseInventoryRepository(client),
             com.pawquest.data.repository.SupabaseEquipmentRepository(client),
@@ -109,5 +112,6 @@ fun createAndroidRepositories(context: Context, url: String, publishableKey: Str
             com.pawquest.data.repository.AndroidPendingLuckyOperationStore(context,url),
             com.pawquest.data.repository.AndroidPendingPurchaseStore(context,url),
             com.pawquest.data.repository.SupabaseAppStatusRepository(client),
+            connection = connection,
         )
     }

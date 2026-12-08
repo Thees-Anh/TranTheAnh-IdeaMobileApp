@@ -211,7 +211,7 @@ private fun ProtectedApp(
     val wheel=viewModel<com.pawquest.presentation.gacha.LuckyWheelViewModel>(key="lucky-wheel") {container.koin.get<com.pawquest.presentation.gacha.LuckyWheelViewModel>()}
     val wheelState by wheel.state.collectAsStateWithLifecycle()
     // Back online after showing cached data: replace every cached view with confirmed server state.
-    val offlineFrom by com.pawquest.domain.model.ConnectionStatus.offlineDataFrom.collectAsState()
+    val offlineFrom by remember(container) { container.koin.get<com.pawquest.domain.model.ConnectionStatus>() }.offlineDataFrom.collectAsState()
     var wasOffline by remember { mutableStateOf(false) }
     LaunchedEffect(offlineFrom) {
         if (offlineFrom != null) wasOffline = true
@@ -399,6 +399,7 @@ private fun ProtectedApp(
             }
         },
         onReconnect = { pet.refresh(); quests.refresh(); progress.refresh(); inventory.loadInventory(); focus.reconcile(); itemCases.refresh(); wheel.refresh() },
+        offlineDataFrom = offlineFrom,
     )
     if (settingsOpen) com.pawquest.presentation.components.PawQuestSheet(onDismiss = { settingsOpen = false }) {
         com.pawquest.presentation.profile.SettingsSheetContent(

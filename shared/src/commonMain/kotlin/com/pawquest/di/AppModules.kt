@@ -92,6 +92,7 @@ fun createAppContainer(
     pendingLucky: com.pawquest.domain.repository.PendingLuckyOperationStore = com.pawquest.domain.repository.UnavailableLuckyOperationStore(),
     pendingPurchases: com.pawquest.domain.repository.PendingPurchaseStore = com.pawquest.domain.repository.InMemoryPendingPurchaseStore(),
     appStatus: com.pawquest.domain.repository.AppStatusRepository = com.pawquest.domain.repository.UnconfiguredAppStatusRepository(),
+    connection: com.pawquest.domain.model.ConnectionStatus = com.pawquest.domain.model.ConnectionStatus(),
 ) = koinApplication {
     modules(dataModule, domainModule, presentationModule, module {
         single<AuthenticationRepository> { authentication }
@@ -113,6 +114,7 @@ fun createAppContainer(
         single<com.pawquest.domain.repository.PendingLuckyOperationStore> {pendingLucky}
         single<com.pawquest.domain.repository.PendingPurchaseStore> {pendingPurchases}
         single<com.pawquest.domain.repository.AppStatusRepository> {appStatus}
+        single { connection }
         factory {com.pawquest.domain.repository.AppUpdateCheck(get())}
     })
 }

@@ -51,32 +51,30 @@ class OfflineCacheTest {
     }
 
     @Test fun networkLossShowsLastConfirmedQuestsButServerErrorsStillFail() = runTest(timeout = 10.seconds) {
-        ConnectionStatus.online()
         var mode = Mode.ONLINE
         val client = client { mode }
         client.auth.signInWith(Email) { email = "quest@example.invalid"; password = "test-only" }
         val cache = MemoryOfflineCache()
-        val repository = SupabaseQuestRepository(client, cache)
+        val connection = ConnectionStatus()
+        val repository = SupabaseQuestRepository(client, cache, connection)
 
         assertFailsWith<QuestException> { SupabaseQuestRepository(client, MemoryOfflineCache()).also { mode = Mode.OFFLINE }.getQuests() }
             .also { assertEquals(QuestFailure.NETWORK, it.failure, "no cache: offline is still an error") }
-        ConnectionStatus.online()
 
         mode = Mode.ONLINE
         assertEquals(listOf("Read"), repository.getQuests().map { it.title })
-        assertNull(ConnectionStatus.offlineDataFrom.value)
+        assertNull(connection.offlineDataFrom.value)
 
         mode = Mode.OFFLINE
         assertEquals(listOf("Read"), repository.getQuests().map { it.title })
-        assertNotNull(ConnectionStatus.offlineDataFrom.value, "banner shows cached data")
+        assertNotNull(connection.offlineDataFrom.value, "banner shows cached data")
 
         mode = Mode.ONLINE
         repository.getQuests()
-        assertNull(ConnectionStatus.offlineDataFrom.value, "a confirmed response clears the banner")
+        assertNull(connection.offlineDataFrom.value, "a confirmed response clears the banner")
 
         mode = Mode.SERVER_ERROR
         assertEquals(QuestFailure.SERVICE, assertFailsWith<QuestException> { repository.getQuests() }.failure)
-        ConnectionStatus.online()
     }
 
     @Test fun clearingTheCacheRemovesEverything() {

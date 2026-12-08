@@ -1,8 +1,6 @@
 package com.pawquest.presentation.navigation
 
 import com.pawquest.localization.tr
-import com.pawquest.domain.model.ConnectionStatus
-import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.semantics.liveRegion
 import kotlinx.datetime.toLocalDateTime
@@ -74,6 +72,8 @@ fun PawQuestScaffold(
     petRoomContent: (@Composable (Modifier) -> Unit)? = null,
     exploreContent: (@Composable (Modifier) -> Unit)? = null,
     onReconnect: (() -> Unit)? = null,
+    /** Non-null while screens show cached data confirmed at this instant. */
+    offlineDataFrom: kotlin.time.Instant? = null,
 ) {
     val colors = PawQuestTheme.colors
 
@@ -82,7 +82,7 @@ fun PawQuestScaffold(
         containerColor = colors.backgroundAlt,
         contentWindowInsets = WindowInsets.safeDrawing,
         // Emits nothing while online, so the content keeps its normal status-bar inset.
-        topBar = { OfflineBanner(onReconnect) },
+        topBar = { OfflineBanner(offlineDataFrom, onReconnect) },
         bottomBar = {
             BoxWithConstraints {
                 val showLabels = maxWidth >= 320.dp && LocalDensity.current.fontScale <= 1.3f
@@ -181,8 +181,8 @@ fun PawQuestScaffold(
 
 /** Shown while screens display the last confirmed server data instead of live data. */
 @Composable
-private fun OfflineBanner(onReconnect: (() -> Unit)?) {
-    val from = ConnectionStatus.offlineDataFrom.collectAsState().value ?: return
+private fun OfflineBanner(offlineDataFrom: kotlin.time.Instant?, onReconnect: (() -> Unit)?) {
+    val from = offlineDataFrom ?: return
     val colors = PawQuestTheme.colors
     val local = from.toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
     val time = local.hour.toString().padStart(2, '0') + ":" + local.minute.toString().padStart(2, '0')

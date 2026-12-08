@@ -33,7 +33,8 @@ private data class QuestRecord(
 }
 
 class SupabaseQuestRepository(private val client: SupabaseClient,
-    private val offline: com.pawquest.data.offline.OfflineCache = com.pawquest.data.offline.MemoryOfflineCache()) : QuestRepository {
+    private val offline: com.pawquest.data.offline.OfflineCache = com.pawquest.data.offline.MemoryOfflineCache(),
+    private val connection: com.pawquest.domain.model.ConnectionStatus = com.pawquest.domain.model.ConnectionStatus()) : QuestRepository {
     private val cacheJson = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
     private suspend fun owner(): String {
         client.auth.awaitInitialization()
@@ -82,7 +83,7 @@ class SupabaseQuestRepository(private val client: SupabaseClient,
         val cached = offline.read(com.pawquest.data.offline.OfflineKeys.QUESTS)?.let {
             runCatching { cacheJson.decodeFromString(kotlinx.serialization.builtins.ListSerializer(QuestRecord.serializer()), it).map { r -> r.domain() } }.getOrNull()
         } ?: return null
-        com.pawquest.domain.model.ConnectionStatus.usingCache(offline.savedAt(com.pawquest.data.offline.OfflineKeys.QUESTS))
+        connection.usingCache(offline.savedAt(com.pawquest.data.offline.OfflineKeys.QUESTS))
         return cached
     }
     override suspend fun getQuests(): List<Quest> {
@@ -108,7 +109,7 @@ class SupabaseQuestRepository(private val client: SupabaseClient,
             } while (page.size == 200)
             offline.save(com.pawquest.data.offline.OfflineKeys.QUESTS,
                 cacheJson.encodeToString(kotlinx.serialization.builtins.ListSerializer(QuestRecord.serializer()), records))
-            com.pawquest.domain.model.ConnectionStatus.online()
+            connection.online()
             records.map { it.domain() }
         }
     } catch (error: QuestException) {
